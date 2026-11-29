@@ -379,6 +379,9 @@ def main():
         applied = out.read_bytes() if out.exists() else b""
     check("flips applies patch cleanly", b"" != applied, r.stdout + r.stderr)
     check("round-trip byte-identical to built ROM", applied == patched)
+    sys.path.insert(0, str(ROOT / "tools"))   # Pokemon Legacy (2026-11-28): the checks below pin every CM byte; Legacy's
+    import legacy                              # are checked by tools/tests/check_legacy.py, so check the Legacy-off view
+    patched = legacy.legacy_off_view(patched)
 
     # independently locate the 112 callnative give sites in the ORIGINAL
     pat = struct.pack("<I", GIVE_NATIVE)
