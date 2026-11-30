@@ -1,0 +1,335 @@
+{
+"source": "game_plans/legacy_balance_2026-11-26/LEGACY_FORMS_MANIFEST.json[lazarus] (copied 2026-11-29)",
+"rows": [
+{
+"species": "Ampharos",
+"form": "Mega",
+"hack_id": 921,
+"field": "defense",
+"from": 105,
+"to": 115,
+"why": "form: canon + Legacy delta (auto)"
+},
+{
+"species": "Ampharos",
+"form": "Mega",
+"hack_id": 921,
+"field": "specialDefense",
+"from": 110,
+"to": 120,
+"why": "form: canon + Legacy delta (auto)"
+},
+{
+"species": "Houndoom",
+"form": "Mega (named)",
+"hack_id": 925,
+"field": "speed",
+"from": 115,
+"to": 125,
+"why": "hack-custom: higher of each (user)"
+},
+{
+"species": "Houndoom",
+"form": "Mega (named)",
+"hack_id": 925,
+"field": "specialDefense",
+"from": 90,
+"to": 100,
+"why": "hack-custom: higher of each (user)"
+},
+{
+"species": "Blaziken",
+"form": "Mega",
+"hack_id": 928,
+"field": "speed",
+"from": 100,
+"to": 105,
+"why": "form: canon + Legacy delta (auto)"
+},
+{
+"species": "Aggron",
+"form": "Mega",
+"hack_id": 933,
+"field": "specialDefense",
+"from": 80,
+"to": 100,
+"why": "form: canon + Legacy delta (auto)"
+},
+{
+"species": "Banette",
+"form": "Mega (named)",
+"hack_id": 939,
+"field": "defense",
+"from": 75,
+"to": 85,
+"why": "hack-custom: higher of each (user)"
+},
+{
+"species": "Banette",
+"form": "Mega (named)",
+"hack_id": 939,
+"field": "specialDefense",
+"from": 83,
+"to": 103,
+"why": "hack-custom: higher of each (user)"
+},
+{
+"species": "Cherrim",
+"form": "Overcast (default slot)",
+"hack_id": 421,
+"field": "attack",
+"from": 60,
+"to": 80,
+"why": "hack-custom: higher of each (user)"
+},
+{
+"species": "Cherrim",
+"form": "Overcast (default slot)",
+"hack_id": 421,
+"field": "defense",
+"from": 80,
+"to": 85,
+"why": "hack-custom: higher of each (user)"
+},
+{
+"species": "Cherrim",
+"form": "Overcast (default slot)",
+"hack_id": 421,
+"field": "specialDefense",
+"from": 88,
+"to": 93,
+"why": "hack-custom: higher of each (user)"
+},
+{
+"species": "Cherrim",
+"form": "Sunshine (named)",
+"hack_id": 1061,
+"field": "attack",
+"from": 60,
+"to": 80,
+"why": "hack-custom: higher of each (user)"
+},
+{
+"species": "Cherrim",
+"form": "Sunshine (named)",
+"hack_id": 1061,
+"field": "speed",
+"from": 100,
+"to": 115,
+"why": "hack-custom: higher of each (user)"
+},
+{
+"species": "Abomasnow",
+"form": "Mega (named)",
+"hack_id": 949,
+"field": "hp",
+"from": 100,
+"to": 110,
+"why": "hack-custom: higher of each (user)"
+},
+{
+"species": "Abomasnow",
+"form": "Mega (named)",
+"hack_id": 949,
+"field": "attack",
+"from": 132,
+"to": 142,
+"why": "hack-custom: higher of each (user)"
+},
+{
+"species": "Abomasnow",
+"form": "Mega (named)",
+"hack_id": 949,
+"field": "specialAttack",
+"from": 132,
+"to": 142,
+"why": "hack-custom: higher of each (user)"
+},
+{
+"species": "Basculin",
+"form": "Blue-Striped (named)",
+"hack_id": 1090,
+"field": "specialAttack",
+"from": 80,
+"to": 102,
+"why": "hack-custom: higher of each (user)"
+},
+{
+"species": "Basculin",
+"form": "Blue-Striped",
+"hack_id": 1091,
+"field": "specialAttack",
+"from": 80,
+"to": 102,
+"why": "form: canon + Legacy delta (auto)"
+},
+{
+"species": "Pumpkaboo",
+"form": "Small (default slot)",
+"hack_id": 710,
+"field": "speed",
+"from": 51,
+"to": 61,
+"why": "hack-custom: higher of each (user)"
+},
+{
+"species": "Pumpkaboo",
+"form": "Small (default slot)",
+"hack_id": 710,
+"field": "specialAttack",
+"from": 44,
+"to": 66,
+"why": "hack-custom: higher of each (user)"
+},
+{
+"species": "Pumpkaboo",
+"form": "Small (named)",
+"hack_id": 1157,
+"field": "speed",
+"from": 51,
+"to": 61,
+"why": "hack-custom: higher of each (user)"
+},
+{
+"species": "Pumpkaboo",
+"form": "Small (named)",
+"hack_id": 1157,
+"field": "specialAttack",
+"from": 44,
+"to": 66,
+"why": "hack-custom: higher of each (user)"
+},
+{
+"species": "Pumpkaboo",
+"form": "Large (named)",
+"hack_id": 1158,
+"field": "hp",
+"from": 49,
+"to": 54,
+"why": "hack-custom: higher of each (user)"
+},
+{
+"species": "Pumpkaboo",
+"form": "Large (named)",
+"hack_id": 1158,
+"field": "specialAttack",
+"from": 44,
+"to": 66,
+"why": "hack-custom: higher of each (user)"
+},
+{
+"species": "Pumpkaboo",
+"form": "Super (named)",
+"hack_id": 1159,
+"field": "hp",
+"from": 49,
+"to": 59,
+"why": "hack-custom: higher of each (user)"
+},
+{
+"species": "Gourgeist",
+"form": "Average (default slot)",
+"hack_id": 711,
+"field": "specialDefense",
+"from": 75,
+"to": 85,
+"why": "hack-custom: higher of each (user)"
+},
+{
+"species": "Gourgeist",
+"form": "Small (named)",
+"hack_id": 1160,
+"field": "speed",
+"from": 84,
+"to": 104,
+"why": "hack-custom: higher of each (user)"
+},
+{
+"species": "Gourgeist",
+"form": "Small (named)",
+"hack_id": 1160,
+"field": "specialAttack",
+"from": 58,
+"to": 95,
+"why": "hack-custom: higher of each (user)"
+},
+{
+"species": "Gourgeist",
+"form": "Small (named)",
+"hack_id": 1160,
+"field": "specialDefense",
+"from": 75,
+"to": 85,
+"why": "hack-custom: higher of each (user)"
+},
+{
+"species": "Gourgeist",
+"form": "Large (named)",
+"hack_id": 1161,
+"field": "hp",
+"from": 75,
+"to": 80,
+"why": "hack-custom: higher of each (user)"
+},
+{
+"species": "Gourgeist",
+"form": "Large (named)",
+"hack_id": 1161,
+"field": "specialAttack",
+"from": 58,
+"to": 95,
+"why": "hack-custom: higher of each (user)"
+},
+{
+"species": "Gourgeist",
+"form": "Large (named)",
+"hack_id": 1161,
+"field": "specialDefense",
+"from": 75,
+"to": 85,
+"why": "hack-custom: higher of each (user)"
+},
+{
+"species": "Gourgeist",
+"form": "Super (named)",
+"hack_id": 1162,
+"field": "hp",
+"from": 75,
+"to": 95,
+"why": "hack-custom: higher of each (user)"
+},
+{
+"species": "Gourgeist",
+"form": "Super (named)",
+"hack_id": 1162,
+"field": "attack",
+"from": 90,
+"to": 100,
+"why": "hack-custom: higher of each (user)"
+},
+{
+"species": "Gourgeist",
+"form": "Super (named)",
+"hack_id": 1162,
+"field": "defense",
+"from": 122,
+"to": 127,
+"why": "hack-custom: higher of each (user)"
+},
+{
+"species": "Gourgeist",
+"form": "Super (named)",
+"hack_id": 1162,
+"field": "specialDefense",
+"from": 75,
+"to": 85,
+"why": "hack-custom: higher of each (user)"
+}
+],
+"not_legacy": [],
+"skipped": [
+"Blaziken #257: base tier edited it",
+"Banette #354: base tier edited it",
+"Abomasnow #460: base tier edited it"
+]
+}
