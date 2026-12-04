@@ -30,6 +30,7 @@ CONTROL_COMPAT = ROOT / "build/lazarus_cm_nocompat.gba"
 # CM_NO_LEGACY_FORMS=1 builds the control (lazarus_cm_noforms.gba = the compat release).
 FORMS_PATH = ROOT / "tools/character_mode/legacy_forms.json"
 CONTROL_FORMS = ROOT / "build/lazarus_cm_noforms.gba"
+EFFECTS_PATH = ROOT / "tools/character_mode/legacy_effects.json"     # move-effect tier (2026-12-03)
 CAP = 28
 EXPECT = dict(moves=203, stats=220, abilities=103, evo_lower=8, evo_add=4, learn_species=319, capped=176)     # pinned 2026-11-28 (report counts)
 
@@ -153,6 +154,17 @@ def compat_off_view(shipped):
     return view
 
 
+def effects_apply(rom):
+    """The move-effect tier on a ROM that holds everything before it (same call as inject_character_mode.py)."""
+    import importlib, sys
+    sys.path.insert(0, str(ROOT / "tools"))
+    effectspatch = importlib.import_module("effectspatch")
+    inj = importlib.import_module("inject_character_mode")
+    rows = json.loads(EFFECTS_PATH.read_text())["rows"]
+    look, _ = effectspatch.pool(rom, inj.MOVE_TABLE - GBA, inj.MOVE_GEOM)
+    effectspatch.apply(rom, inj.MOVE_TABLE - GBA, rows, inj.MOVE_GEOM, look)
+
+
 def legacy_off_view(shipped):
     """For the older checkers (verify_artifacts, check_move_best, check_behaviour, ...), which pin every byte they know.
     D = the bytes apply() changes on the CM_NO_LEGACY build. The ROM must hold apply()'s value at every byte of D (else
@@ -179,6 +191,12 @@ def legacy_off_view(shipped):
                 Df = _diff(work, wf)
                 if Df and all(shipped[i] == wf[i] for i in Df):
                     work = wf
+                    if EFFECTS_PATH.exists():        # the move-effect tier (2026-12-03) stacks on the form tier
+                        we = bytearray(work)
+                        effects_apply(we)
+                        De = _diff(work, we)
+                        if De and all(shipped[i] == we[i] for i in De):
+                            work = we
     D = [i for c in range(0, len(ctl), 4096) if ctl[c:c + 4096] != work[c:c + 4096]
          for i in range(c, min(c + 4096, len(ctl))) if ctl[i] != work[i]]
     on = sum(shipped[i] == work[i] for i in D)
