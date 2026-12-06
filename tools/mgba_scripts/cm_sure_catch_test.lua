@@ -30,6 +30,8 @@ H.onFrame(function(f)
         if CM_ON then
             H.flagSet(FLAG_CM); H.varSet(VAR_CM_CHAR, tonumber(os.getenv("CM_CHAR") or "12"))
         end
+        -- Solo Mode (2026-12-05): SOLO=<species> sets VAR_SOLO 0x40E2 (CM off): every throw is a sure catch (ruling 6)
+        if os.getenv("SOLO") then H.varSet(0x40E2, tonumber(os.getenv("SOLO"))) end
         local foe = GBATTLEMONS + 0x60 * 1
         emu:write16(foe + 0x2A, emu:read16(foe + 0x2E))     -- hp = maxHP
         before = emu:read8(H.gPlayerPartyCount)

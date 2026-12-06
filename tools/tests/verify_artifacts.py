@@ -381,7 +381,9 @@ def main():
     check("round-trip byte-identical to built ROM", applied == patched)
     sys.path.insert(0, str(ROOT / "tools"))   # Pokemon Legacy (2026-11-28): the checks below pin every CM byte; Legacy's
     import legacy                              # are checked by tools/tests/check_legacy.py, so check the Legacy-off view
-    patched = legacy.legacy_off_view(patched)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import check_solo                          # Solo Mode (2026-12-05) is newer: its words / blobs are pinned by check_solo.py
+    patched = legacy.legacy_off_view(bytes(check_solo.solo_off_view(patched, orig)))
 
     # independently locate the 112 callnative give sites in the ORIGINAL
     pat = struct.pack("<I", GIVE_NATIVE)

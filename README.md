@@ -27,6 +27,14 @@ with their portrait beside it — and their signature starter at Lv. 5.
 
 **To turn it back off:** enter the code **`CMDbgOff`** at the same desk.
 
+## ▶️ Solo Mode (new, 2026-12-05)
+
+Instead of a character, play with **one Pokémon**: at the same desk, enter **`SOLO`** and its national Pokédex number
+(**`SOLO25`** for Pikachu), pick the form, and it replaces your starter at Lv. 5 (the Pokémon you had go to the PC).
+Only its family can battle or gain EXP, every wild catch succeeds, and gifts go to the PC. Not while Character Mode is
+on; one mode per save. Rules and details: [`docs/SOLO_MODE.md`](docs/SOLO_MODE.md); every number and form:
+[`docs/SOLO_DEX.md`](docs/SOLO_DEX.md).
+
 ---
 
 ## What you need

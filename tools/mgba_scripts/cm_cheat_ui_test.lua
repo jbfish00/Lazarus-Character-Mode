@@ -104,9 +104,14 @@ for i = 1, #cfg.code do
             add(K.SELECT, 70)
             onOthers = true
         end
+        -- the others page (tools/savestates/others_page.png): 0-4 on row 0, 5-9 on row 1 (2026-12-05: the old
+        -- column-only walk typed a space for any digit past 4; only cmdbggive2 had used it)
         local d = ch:byte() - ("0"):byte()
-        while cc < d do add(K.RIGHT, 24) cc = cc + 1 end
-        while cc > d do add(K.LEFT, 24) cc = cc - 1 end
+        local r, c = d // 5, d % 5
+        while cr < r do add(K.DOWN, 24) cr = cr + 1 end
+        while cr > r do add(K.UP, 24) cr = cr - 1 end
+        while cc < c do add(K.RIGHT, 24) cc = cc + 1 end
+        while cc > c do add(K.LEFT, 24) cc = cc - 1 end
         add(K.A, 24)
     else
         assert(not onOthers, "letters after digits not supported")
@@ -186,6 +191,27 @@ H.onFrame(function(f)
         end
     end
 end)
+-- Solo Mode (2026-12-05): evidence that the Solo pre-script itself stopped on a message (the pick's "Solo Mode is on!",
+-- the refusal): a word in IWRAM / EWRAM pointing into it while a message waits (the script context's pointer). A code
+-- that is not Solo's runs through it without stopping, so it is never seen there.
+local SOLO_REP = io.open("build/solo_report.json") and io.open("build/solo_report.json"):read("a") or ""
+local SOLO_LO = tonumber((SOLO_REP:match('"script": "0x(%x+)"') or "0"), 16)
+local SOLO_HI = SOLO_LO + tonumber(SOLO_REP:match('"script_len": (%d+)') or "0")
+local soloSeen = false
+H.onFrame(function(f)
+    if soloSeen or SOLO_LO == 0 or f < tEnd or f > tEnd + 1400 or f % 10 ~= 0 then return end
+    for _, rg in ipairs({{0x03000000, 0x8000}, {0x02000000, 0x40000}}) do
+        local m = emu:readRange(rg[1], rg[2])
+        for i = 1, #m - 3, 4 do
+            local w = string.unpack("<I4", m, i)
+            if w >= SOLO_LO and w < SOLO_HI then
+                soloSeen = true
+                H.log(string.format("Solo pre-script pointer %08X at %08X, frame +%d", w, rg[1] + i - 1, f - tEnd))
+                return
+            end
+        end
+    end
+end)
 -- A-mash through confirm-script dialogue (fanfare + "give nickname?" yes/no —
 -- A-mash lands on YES and opens the nickname naming screen)
 H.mash(K.A, tEnd + 60, tEnd + 1400, 40)
@@ -240,6 +266,33 @@ H.onFrame(function(f)
             H.assertEq("mugshot torn down afterwards", countMugshot(), 0)
             emu:saveStateFile(DIR .. "cm_red_active.ss")
             H.log("saved cm_red_active.ss")
+        elseif cfg.expect == "solo_pick" then
+            -- Solo Mode (2026-12-05): SOLO25 -> the form list (Pikachu, Pikachu-Partner; the A-mash takes row 0) ->
+            -- "Solo Mode is on!" -> the whole party to the PC -> Pikachu at Lv5 into the empty party
+            local D = dofile("tools/mgba_scripts/mon_decrypt.lua")
+            local m = D.decode(0x0201B960)
+            H.assertEq("VAR_SOLO = Pikachu (25)", H.varGet(0x40E2), 25)
+            H.assertTrue("Character Mode stays off", not H.flagGet(FLAG_CM))
+            H.assertEq("party = the chosen Pokemon alone", party, 1)
+            H.assertEq("party[0] is Pikachu", m.species, 25)
+            H.assertEq("party[0] is Lv5", emu:read8(0x0201B960 + 0x54), 5)
+            H.assertEq("box0 + the old party (the starter went to the PC)", box0, before.box0 + before.party)
+            H.assertEq("VAR_CM_STARTER reset", H.varGet(VAR_STARTER), 0)
+            H.assertEq("VAR_SOLO_HI (the picked index) reset", H.varGet(0x40E3), 0)
+            H.assertTrue("the Solo pre-script stopped on its message", soloSeen)
+            emu:saveStateFile(DIR .. "solo_active.ss")
+            H.log("saved solo_active.ss")
+        elseif cfg.expect == "solo_refused" or cfg.expect == "solo_invalid" then
+            -- refused: Character Mode is on (one mode per save); invalid: a number Lazarus does not have (SOLO1)
+            H.assertEq("VAR_SOLO stays 0", H.varGet(0x40E2), 0)
+            if cfg.expect == "solo_refused" then
+                H.assertTrue("the Solo pre-script stopped on its refusal", soloSeen)
+            else
+                H.assertTrue("an unknown number never stops in the Solo pre-script (the hack's own answer)", not soloSeen)
+            end
+            H.assertEq("party unchanged", party, before.party)
+            H.assertEq("box0 unchanged", box0, before.box0)
+            H.assertEq("VAR_CM_STARTER reset", H.varGet(VAR_STARTER), 0)
         elseif cfg.expect == "give2" then
             H.assertEq("party unchanged (boxed)", party, before.party)
             H.assertEq("box0 +1 (wrapper boxed off-roster)", box0, before.box0 + 1)

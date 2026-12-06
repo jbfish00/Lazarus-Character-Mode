@@ -704,6 +704,153 @@ MOVE_TABLE = 0x088cfac8
 MOVE_GEOM = dict(stride=52, pri=(20, 0), effptr=36, neff=(20, 18), alloc=(FREE_TUTOR_TEXT + 0x100, 0x300))
 
 
+# ---- Solo Mode (2026-12-05; rulings ../game_plans/SOLO_MODE_PLAN.md section 0; design + hooks: src/solo_mode.c) -------
+# A separate unit at SOLO_ADDR + its tables (tools/character_mode/data/solo_tables.json, made by the donor tool
+# emit_solo_tables.py) + the pre-script. The CM shim is not touched: Solo retargets hook WORDS that point at the shim
+# (special 0x222, the catch veneer's literal, the catch / gift trampoline's literal, the 112 native-give operands) and the
+# engine's battle words, and the desk's branch-0 pointer goes to the pre-script, which goes on to CM's confirm script.
+# Newest tier: CM_NO_SOLO=1 builds build/lazarus_cm_nosolo.gba = the previous release byte for byte, and every older
+# tier's control (CM_NO_MOVEBEST / BEHAVIOUR / LEGACY / COMPAT / LEGACY_FORMS / LEGACY_EFFECTS) leaves Solo out too, so each
+# still equals its own previous release. The older checkers see the shipping ROM through
+# tools/tests/check_solo.py solo_off_view().
+SOLO_ADDR = 0x09740000          # code; free in the base ROM (the 0x0967C190.. 0xFF run), clear of the test ROMs' 0x0970xxxx
+SOLO_CODE_MAX = 0x2000
+SOLO_DATA_ADDR = 0x09742000     # family / numbers / first / entries / labels
+SOLO_SCRIPT_ADDR = 0x0974A000   # the pre-script + its texts
+VAR_SOLO, VAR_SOLO_HI, VAR_SOLO_LO = 0x40E2, 0x40E3, 0x40E5
+SOLO_CB2_INITBATTLE = 0x0807F80D
+SOLO_INIT_REFS = (0x080811B8, 0x080AAFB8, 0x080AB050, 0x080ABEB4, 0x080AFC8C, 0x080E6F68, 0x080E70F0, 0x0814BE5C,
+                  0x081FBB0C, 0x08241E9C)   # every aligned literal of CB2_InitBattle in the base ROM (pinned)
+SOLO_FREERESET = 0x08087771
+# HandleEndTurn_FinishBattle's pool word, and the hack's own battle main func at 0x08087831 (if gMain.callback2 is
+# 0x08080FD5: gBattleMainFunc = FreeResetData...): both end a battle, both merge the family copy back
+SOLO_FINISH_LITS = (0x08087764, 0x08087850)
+SOLO_TIER_CONTROLS = ("CM_NO_SOLO", "CM_NO_MOVEBEST", "CM_NO_BEHAVIOUR", "CM_NO_LEGACY", "CM_NO_COMPAT",
+                      "CM_NO_LEGACY_FORMS", "CM_NO_LEGACY_EFFECTS")
+
+
+def solo_on():
+    return not any(os.environ.get(k) == "1" for k in SOLO_TIER_CONTROLS)
+
+
+def solo_mode(data, syms, splice, cm, native_sites, hooks):
+    """Returns a report dict, or None when a control leaves Solo out."""
+    if not solo_on():
+        return None
+    t = json.loads((CM / "data" / "solo_tables.json").read_text())
+    nsp = t["nsp"]
+    assert nsp == 1561 and t["label_stride"] == 18, (nsp, t["label_stride"])
+    blobs = [(k, bytes.fromhex(t[k])) for k in ("family", "nums", "first", "species", "labels")]
+    addr, at = {}, SOLO_DATA_ADDR
+    for k, b in blobs:
+        at = (at + 3) & ~3
+        addr[k] = at
+        at += len(b)
+    assert at <= SOLO_SCRIPT_ADDR, "Solo tables overrun the pre-script"
+    obj, elf, binf = (BUILD / ("solo_mode" + e) for e in (".o", ".elf", ".bin"))
+    subprocess.run(["arm-none-eabi-gcc", "-c", "-mthumb", "-mcpu=arm7tdmi", "-O2", "-ffreestanding", "-fno-builtin",
+                    "-fno-jump-tables", "-Wall", "-Werror",
+                    f"-DVAR_SOLO={VAR_SOLO:#x}", f"-DVAR_SOLO_HI={VAR_SOLO_HI:#x}", f"-DVAR_SOLO_LO={VAR_SOLO_LO:#x}",
+                    f"-DNUM_SPECIES={nsp}", f"-DSOLO_COUNT={t['count']}",
+                    f"-DSOLO_FAMILY_ADDR={addr['family']:#x}", f"-DSOLO_NUMS_ADDR={addr['nums']:#x}",
+                    f"-DSOLO_FIRST_ADDR={addr['first']:#x}", f"-DSOLO_SPECIES_ADDR={addr['species']:#x}",
+                    f"-DSOLO_LABELS_ADDR={addr['labels']:#x}",
+                    f"-DSHIM_DISPATCH={hooks['dispatch']:#x}", f"-DSHIM_GIVE_GATE={hooks['gate']:#x}",
+                    f"-DSHIM_GIVE_NATIVE={hooks['native']:#x}", f"-DSHIM_CATCH_STUB={syms['CM_CatchOddsStub'] | 1:#x}",
+                    *(["-DCM_SOLO_OLD_EVO"] if os.environ.get("CM_SOLO_OLD_EVO") == "1" else []),   # negative control
+                    "-o", str(obj), str(ROOT / "src" / "solo_mode.c")], check=True)
+    libgcc = subprocess.run(["arm-none-eabi-gcc", "-mthumb", "-mcpu=arm7tdmi", "-print-libgcc-file-name"],
+                            check=True, capture_output=True, text=True).stdout.strip()
+    subprocess.run(["arm-none-eabi-ld", "-Ttext", f"{SOLO_ADDR:#x}", "--entry", "CM_SoloDispatch",
+                    "-o", str(elf), str(obj), libgcc], check=True)
+    subprocess.run(["arm-none-eabi-objcopy", "-O", "binary", str(elf), str(binf)], check=True)
+    code = binf.read_bytes()
+    assert len(code) <= SOLO_CODE_MAX, f"solo code {len(code)} B > {SOLO_CODE_MAX}"
+    nm = subprocess.run(["arm-none-eabi-nm", str(elf)], check=True, capture_output=True, text=True).stdout
+    s = {m.group(2): int(m.group(1), 16) | 1 for m in re.finditer(r"^([0-9a-f]+) [Tt] (\w+)$", nm, re.M)}
+    for need in ("CM_SoloDispatch", "CM_SoloCatchOddsStub", "CM_SoloGiveGate", "CM_SoloGiveNative", "CM_CB2_InitBattle",
+                 "CM_SoloFinishBattle", "CM_SoloPushForms", "CM_SoloCommit", "CM_SoloStash", "CM_SoloSpecies"):
+        assert need in s, f"missing Solo symbol {need}"
+    splice(SOLO_ADDR, code, "Solo code")
+    for k, b in blobs:
+        splice(addr[k], b, f"Solo {k}")
+
+    def retarget(off, old, new, what):
+        cur = struct.unpack_from("<I", data, off)[0]
+        assert cur == old, f"Solo {what} @ {off + 0x08000000:#x}: {cur:#x} != {old:#x}"
+        struct.pack_into("<I", data, off, new)
+
+    retarget(SPECIALS_SLOT_222, hooks["dispatch"], s["CM_SoloDispatch"], "special 0x222")
+    retarget(CATCH_VENEER_ADDR + 4 - 0x08000000, syms["CM_CatchOddsStub"] | 1, s["CM_SoloCatchOddsStub"], "catch veneer")
+    retarget(TRAMPOLINE_ADDR + 4 - 0x08000000, hooks["gate"], s["CM_SoloGiveGate"], "gift trampoline")
+    assert len(native_sites) == 112
+    for off in native_sites:
+        retarget(off, hooks["native"], s["CM_SoloGiveNative"], "native give")
+    own = lambda i: SOLO_ADDR <= i + 0x08000000 < SOLO_ADDR + len(code)     # Solo's own calls (long-call literals)
+    refs = [i + 0x08000000 for i in range(0, len(data) - 3, 4)
+            if struct.unpack_from("<I", data, i)[0] == SOLO_CB2_INITBATTLE and not own(i)]
+    assert tuple(refs) == SOLO_INIT_REFS, f"CB2_InitBattle literals {[hex(r) for r in refs]}"
+    for a in refs:
+        retarget(a - 0x08000000, SOLO_CB2_INITBATTLE, s["CM_CB2_InitBattle"], "CB2_InitBattle word")
+    fl = [i + 0x08000000 for i in range(0, len(data) - 3, 4)
+          if struct.unpack_from("<I", data, i)[0] == SOLO_FREERESET and not own(i)]
+    assert tuple(fl) == SOLO_FINISH_LITS, f"FreeResetData literals {[hex(r) for r in fl]}"
+    for a in fl:
+        retarget(a - 0x08000000, SOLO_FREERESET, s["CM_SoloFinishBattle"], "battle-end word")
+
+    # The pre-script (the desk's branch 0 lands here; VAR_CM_STARTER is CM_SoloCode's marker):
+    #   0xFFFE -> pick: the number's forms (a list even for one), CM_SoloCommit, the message, the party to the PC, the give
+    #   0xFFFD -> refused; anything else -> Character Mode's confirm script, unchanged
+    t_on = enc_text("Solo Mode is on! Only this Pokémon\nand its family can battle.", cm)
+    t_ref = enc_text("Solo Mode cannot be chosen now:\nCharacter Mode or Solo Mode is on.", cm)
+
+    def script(a):
+        b = bytearray()
+        b += op_compare(VAR_CM_STARTER, 0xFFFE) + op_goto_if(1, a["pick"])
+        b += op_compare(VAR_CM_STARTER, 0xFFFD) + op_goto_if(1, a["refused"])
+        b += op_goto(SCRIPT_ADDR)
+        a["pick_here"] = len(b)
+        b += op_setvar(VAR_CM_STARTER, 0)
+        b += op_callnative(s["CM_SoloPushForms"])
+        b += op_compare(0x800D, 0) + op_goto_if(1, a["end"])
+        b += op_dynmultistack(0xFF)
+        b += op_callnative(s["CM_SoloCommit"])
+        b += op_compare(0x800D, 0) + op_goto_if(1, a["end"])
+        b += op_delay(2) + op_loadword(a["t_on"]) + op_callstd(4)
+        b += op_callnative(s["CM_SoloStash"])
+        b += op_copyvar(0x8000, VAR_SOLO) + op_bufferspecies(0, 0x8000) + op_setvar(0x4001, 0x8000)
+        b += op_callnative_give(s["CM_SoloGiveNative"], 0x8000, 5)
+        b += op_goto(RECEIVED_MSG_SUB)
+        a["refused_here"] = len(b)
+        b += op_setvar(VAR_CM_STARTER, 0) + op_delay(2) + op_loadword(a["t_ref"]) + op_callstd(4)
+        a["end_here"] = len(b)
+        b += op_releaseall() + op_end()
+        a["t_on_here"] = len(b)
+        b += t_on
+        a["t_ref_here"] = len(b)
+        b += t_ref
+        return b
+
+    ph = dict(pick=0, refused=0, end=0, t_on=0, t_ref=0)
+    script(ph)
+    ad = {k: SOLO_SCRIPT_ADDR + ph[k + "_here"] for k in ("pick", "refused", "end", "t_on", "t_ref")}
+    sc = bytes(script(ad))
+    splice(SOLO_SCRIPT_ADDR, sc, "Solo pre-script")
+    retarget(BRANCH0_PTR_OFF, SCRIPT_ADDR, SOLO_SCRIPT_ADDR, "desk branch-0 pointer")
+    rep = dict(code=len(code), code_addr=hex(SOLO_ADDR), script=hex(SOLO_SCRIPT_ADDR), script_len=len(sc),
+               data={k: hex(v) for k, v in addr.items()}, data_end=hex(at), numbers=t["count"], entries=t["entries"],
+               vars=[hex(VAR_SOLO), hex(VAR_SOLO_HI), hex(VAR_SOLO_LO)],
+               syms={k: hex(v) for k, v in s.items() if k.startswith("CM_")},
+               shim={"dispatch": hex(hooks["dispatch"]), "gate": hex(hooks["gate"]), "native": hex(hooks["native"]),
+                     "catch_stub": hex(syms["CM_CatchOddsStub"] | 1)},
+               native_sites=[hex(x + 0x08000000) for x in native_sites])
+    (BUILD / "solo_report.json").write_text(json.dumps(rep, indent=1))
+    print(f"Solo Mode: {len(code)} B code @ {SOLO_ADDR:#x}, {t['count']} numbers / {t['entries']} entries, "
+          f"pre-script {len(sc)} B @ {SOLO_SCRIPT_ADDR:#x}; hooks: special 0x222, catch veneer, gift trampoline, "
+          f"{len(native_sites)} native gives, {len(refs)} CB2_InitBattle words, {len(fl)} battle-end words, branch 0")
+    return rep
+
+
 def main():
     data = bytearray(ROM_IN.read_bytes())
     got = hashlib.sha1(data).hexdigest()
@@ -1412,8 +1559,14 @@ def main():
     print(f"overworld sprite: GetObjectEventGraphicsInfo @ {owp.GET_INFO:#x} -> "
           f"{hook_ow_info:#x}; {len(ow_patches)} palette-table literals repointed")
 
+    # --- 4d. Solo Mode (2026-12-05), after every hook it retargets is written ---
+    solo_mode(data, syms, splice, cm, sites,
+              dict(dispatch=hook_dispatch, gate=hook_gate, native=hook_native))
+
     # --- 5. outputs ---
     out_rom = BUILD / "lazarus_cm.gba"
+    if os.environ.get("CM_NO_SOLO") == "1":            # Solo control = the previous release (the shipped BPS is left alone)
+        out_rom = BUILD / "lazarus_cm_nosolo.gba"
     free = free_tutors(data, cm, FREE_TUTOR_GATE, FREE_TUTOR_BP_CONFIRM, FREE_TUTOR_TEXT)
     print("free tutors:", free)
     _rel_on = egg_relearner(data, syms, EGG_COUNT_FN, EGG_LIST_SITE, EGG_GMRM)

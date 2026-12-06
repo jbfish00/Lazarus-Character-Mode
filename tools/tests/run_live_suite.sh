@@ -320,6 +320,50 @@ for c in "lazarus_cm 1 1 offroster PASS" "lazarus_cm 1 12 marker PASS" "lazarus_
     fi
 done
 
+# Solo Mode (2026-12-05; src/solo_mode.c). Each layer runs on the shipping ROM and, as its negative control, on the
+# CM_NO_SOLO build (= the previous release), where it must FAIL. Order matters: solo_pick saves solo_active.ss, which
+# the gift layer starts from; solo_refused starts from cm_red_active.ss (ui_activate_red above).
+CM_NO_SOLO=1 python3 tools/inject_character_mode.py > build/solo_build.log 2>&1 \
+  && python3 tools/inject_character_mode.py >> build/solo_build.log 2>&1 || { echo "[FAIL] Solo builds"; fail=1; }
+solo_case() { # name want(PASS|FAIL) rom savestate script checks [VAR=value ...]
+    n=$1; want=$2; rom=$3; ss=$4; sc=$5; ck=$6; shift 6
+    env "$@" CM_EXPECT_CHECKS=$ck timeout 500 "$MGBA" -t "$ss" --script "$sc" "build/$rom.gba" > "build/live_solo_$n.log" 2>&1 || true
+    if grep -aq "HARNESS RESULT: $want" "build/live_solo_$n.log"; then
+        echo "[PASS] solo $n is $want"
+    else
+        echo "[FAIL] solo $n want $want (see build/live_solo_$n.log)"; grep -a "HARNESS" "build/live_solo_$n.log" | tail -4; fail=1
+    fi
+}
+# the code at the real naming screen: SOLO25 -> the form list -> Pikachu Lv5 alone, the starter to the PC
+echo 'return {code="solo25", expect="solo_pick"}' > build/cm_ui_code.lua
+solo_case pick_ctl FAIL lazarus_cm_nosolo tools/savestates/naming.ss tools/mgba_scripts/cm_cheat_ui_test.lua 9
+solo_case pick PASS lazarus_cm tools/savestates/naming.ss tools/mgba_scripts/cm_cheat_ui_test.lua 9
+echo 'return {code="solo1", expect="solo_invalid"}' > build/cm_ui_code.lua
+solo_case invalid PASS lazarus_cm tools/savestates/naming.ss tools/mgba_scripts/cm_cheat_ui_test.lua 5
+echo 'return {code="solo25", expect="solo_refused", open_desk=true}' > build/cm_ui_code.lua
+solo_case refused PASS lazarus_cm tools/savestates/cm_red_active.ss tools/mgba_scripts/cm_cheat_ui_test.lua 5
+solo_case refused_ctl FAIL lazarus_cm_nosolo tools/savestates/cm_red_active.ss tools/mgba_scripts/cm_cheat_ui_test.lua 5
+# battles: [Popplio, Pikachu] with VAR_SOLO = Pikachu -> a wild battle fields Pikachu alone; the party merges back
+solo_case battle PASS lazarus_cm tools/savestates/del_end.ss tools/mgba_scripts/cm_solo_battle_test.lua 8 \
+    MGBA_HEADLESS_DEBUGGER=1 SOLO=25 CM_SHOT=build/live_solo_battle
+solo_case battle_off PASS lazarus_cm tools/savestates/del_end.ss tools/mgba_scripts/cm_solo_battle_test.lua 4 \
+    MGBA_HEADLESS_DEBUGGER=1 SOLO=0
+solo_case battle_ctl FAIL lazarus_cm_nosolo tools/savestates/del_end.ss tools/mgba_scripts/cm_solo_battle_test.lua 8 \
+    MGBA_HEADLESS_DEBUGGER=1 SOLO=25
+# catching: CM off, VAR_SOLO = Popplio, Hoppip at full HP, seed 2 (it breaks out without the guarantee)
+solo_case catch PASS lazarus_cm tools/savestates/battle_bag.ss tools/mgba_scripts/cm_sure_catch_test.lua 2 \
+    MGBA_HEADLESS_DEBUGGER=1 CM_ON=0 SOLO=728 SEED=2 EXPECT=sure
+solo_case catch_ctl FAIL lazarus_cm_nosolo tools/savestates/battle_bag.ss tools/mgba_scripts/cm_sure_catch_test.lua 2 \
+    MGBA_HEADLESS_DEBUGGER=1 CM_ON=0 SOLO=728 SEED=2 EXPECT=sure
+# gifts: a native give through a real give site's word, from solo_active.ss (Solo on as Pikachu)
+python3 -I tools/tests/build_solo_gift_testrom.py > build/solo_gift_build.log 2>&1 \
+  && python3 -I tools/tests/build_solo_gift_testrom.py --control >> build/solo_gift_build.log 2>&1 \
+  || { echo "[FAIL] Solo gift test ROMs"; fail=1; }
+solo_case gift PASS lazarus_cm_sologift tools/savestates/solo_active.ss tools/mgba_scripts/cm_solo_gift_test.lua 3 WANT=pc
+solo_case gift_off PASS lazarus_cm_sologift tools/savestates/solo_active.ss tools/mgba_scripts/cm_solo_gift_test.lua 3 \
+    WANT=party SOLO_OFF=1
+solo_case gift_ctl FAIL lazarus_cm_sologift_ctl tools/savestates/solo_active.ss tools/mgba_scripts/cm_solo_gift_test.lua 3 WANT=pc
+
 echo
 [ $fail -eq 0 ] && echo "LIVE SUITE: ALL PASS" || echo "LIVE SUITE: FAILURES"
 exit $fail
