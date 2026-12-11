@@ -293,6 +293,50 @@ void CM_SoloGiveNative(void *ctx)
     }
 }
 
+/* Solo gifts (user ruling 2026-12-08): the Daycare egg and an in-game trade's received Pokemon go to the PC too. A party
+ * left with one Pokemon keeps it. BoxSlot: the slot to the PC, the party closed up. */
+#define GiveEggFromDaycare ((void (*)(void)) 0x080FC489)     /* gSpecials[0xBB] (EggHatch 0xC5 - 10); a thunk to
+                                                              * _GiveEggFromDaycare(sb1 + 0x30AC), which writes the egg
+                                                              * into the last slot and compacts the party */
+#define gSpecialVar_0x8005 (*(volatile u16 *) 0x020055FE)
+static void __attribute__((unused)) BoxSlot(int slot)
+{
+    u8 n = gPlayerPartyCount;
+    u8 *m = gPlayerParty + slot * MON_SIZE;
+    int i;
+
+    if (slot < 0 || slot >= 6 || slot >= n || n < 2 || !RealMon(m) || CopyMonToPC(m) != 1)
+        return;
+    for (i = slot * MON_SIZE; i < (n - 1) * MON_SIZE; i++)
+        gPlayerParty[i] = gPlayerParty[i + MON_SIZE];
+    for (i = (n - 1) * MON_SIZE; i < n * MON_SIZE; i++)
+        gPlayerParty[i] = 0;
+    gPlayerPartyCount = n - 1;
+}
+
+/* gSpecials[0xBB] -> here: the hack's GiveEggFromDaycare, then the new egg (the last slot) to the PC in Solo. */
+void CM_SoloGiveEgg(void)
+{
+    u8 before = gPlayerPartyCount;
+
+    GiveEggFromDaycare();
+    (void) before;                                /* unused in the CM_SOLO_OLD_GIFTS control */
+#ifndef CM_SOLO_OLD_GIFTS
+    if (CM_SoloSpecies() && gPlayerPartyCount > before)
+        BoxSlot(gPlayerPartyCount - 1);
+#endif
+}
+
+/* The 4 in-game trade wrappers' `goto <resume>` words -> a Solo stub `callnative CM_SoloTradeToPC; goto <resume>`: the
+ * scene has run (waitstate), the received Pokemon sits in the traded slot gSpecialVar_0x8005 (the wrapper's copyvar). */
+void CM_SoloTradeToPC(void)
+{
+#ifndef CM_SOLO_OLD_GIFTS
+    if (CM_SoloSpecies())
+        BoxSlot(gSpecialVar_0x8005);
+#endif
+}
+
 /* The catch-odds veneer (Cmd_handleballthrow's `cmp r6,#254; bhi` became a BL here): in Solo every throw is a sure
  * catch (ruling 6): take the original bhi's target (return + 12, as the shim's stub does). Otherwise go on to the shim's
  * CM_CatchOddsStub with lr as the BL left it. r6 = the odds; r0-r3 are dead at the site (the shim's stub calls C). */
@@ -342,11 +386,15 @@ void CM_CB2_InitBattle(void)
     CopySet(0);                                   /* never a stale pointer */
     if ((gBattleTypeFlags & SOLO_SKIP_TYPES) || SoloAliveCount(solo) == 0)
         return;
-    /* Two trainers who spotted the player together: decided on the whole party; with one family member that battle
-     * keeps the whole party (a double cannot field one Pokemon), as RR / Unbound / the expansion kit do. */
+    /* Two trainers who spotted the player together (decided on the whole party): 1-vs-2 (user ruling 2026-12-08, every
+     * GBA hack): with one family member the battle still gets the family copy, one Pokemon against both trainers; the
+     * engine's SetBattlePartyIds gives player battler 2 the copy's empty slot 1 (absent). CM_SOLO_OLD_TWO = the old rule
+     * (the whole party), the negative control. */
+#ifdef CM_SOLO_OLD_TWO
     if ((gBattleTypeFlags & BATTLE_TYPE_TWO_OPPONENTS) && !(gBattleTypeFlags & BATTLE_TYPE_INGAME_PARTNER)
         && SoloAliveCount(solo) < 2)
         return;
+#endif
     b = Alloc(sizeof(struct SoloCopy), 0);
     if (b == 0)
         return;

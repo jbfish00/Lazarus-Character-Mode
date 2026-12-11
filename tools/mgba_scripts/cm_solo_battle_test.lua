@@ -6,7 +6,12 @@
 --   SOLO=25: at the intro the battle party is [Pikachu] alone (count 1), the copy pointer is set, Pikachu is the mon sent
 --            out; after the battle the party is [Popplio, Pikachu] again (same order) and the copy pointer is cleared.
 --   SOLO=0:  control: the battle party is the whole party (count 2) and Popplio (slot 0) is sent out.
--- Env: SOLO, CM_EXPECT_CHECKS, CM_SHOT (png prefix).
+--   TWO=1:   1-vs-2 (2026-12-10; ruling 2026-12-08): BATTLE_TYPE_TWO_OPPONENTS is ORed into gBattleTypeFlags right
+--            after CM_CB2_InitBattle's call of the engine's CB2_InitBattle (its first BL; the wrapper is read off the
+--            hooked literal 0x080811B8) and cleared again at the end of that frame, so only Solo's decision sees two
+--            trainers. With one family member the copy is still made (the SOLO=25 assertions); the CM_SOLO_OLD_TWO
+--            build keeps the whole party there and FAILS them.
+-- Env: SOLO, TWO, CM_EXPECT_CHECKS, CM_SHOT (png prefix).
 local H = dofile("tools/mgba_scripts/harness.lua")
 local FLAG_CM, VAR_SOLO, VAR_HI, VAR_LO = 0x2B0, 0x40E2, 0x40E3, 0x40E5
 local SOLO = tonumber(os.getenv("SOLO") or "25")
@@ -19,6 +24,28 @@ local PIKACHU = "88f27b1b6b49c93cbbd5d5d5d5d5d5d5d5d50202bbd5d5d5d5d5d500959b000
     .. "b227fda59a27e3bbb227e3bbb227e3bbb227e3e1372627e9951be3bbb2270000000005ff120012000b000a000e0009000c00"
 local K = H.KEY
 local introAt, inBattle, after, done = nil, nil, nil, false
+local FLAGS, TWO_OPP, twoSet, twoCleared = 0x020002C0, 1 << 15, nil, false
+if os.getenv("TWO") == "1" then
+    local fn = emu:read32(0x080811B8) & ~1
+    local at
+    for a = fn, fn + 0x20, 2 do
+        if (emu:read16(a) >> 11) == 0x1E and (emu:read16(a + 2) >> 11) == 0x1F then at = a + 4 break end
+    end
+    assert(at, "no BL in CM_CB2_InitBattle")
+    H.log(string.format("TWO: CM_CB2_InitBattle %08X, flags set at %08X", fn, at))
+    emu:setBreakpoint(function()
+        if twoSet then return end
+        twoSet = H.frame()
+        emu:write32(FLAGS, emu:read32(FLAGS) | TWO_OPP)
+    end, at)
+    H.onFrame(function(f)
+        if twoSet and not twoCleared and f >= twoSet then
+            twoCleared = true
+            emu:write32(FLAGS, emu:read32(FLAGS) & ~TWO_OPP)
+            H.log(string.format("TWO: flag cleared, party count now %d", emu:read8(H.gPlayerPartyCount)))
+        end
+    end)
+end
 
 local function party()
     local t = {}

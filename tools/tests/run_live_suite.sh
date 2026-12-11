@@ -363,6 +363,26 @@ solo_case gift PASS lazarus_cm_sologift tools/savestates/solo_active.ss tools/mg
 solo_case gift_off PASS lazarus_cm_sologift tools/savestates/solo_active.ss tools/mgba_scripts/cm_solo_gift_test.lua 3 \
     WANT=party SOLO_OFF=1
 solo_case gift_ctl FAIL lazarus_cm_sologift_ctl tools/savestates/solo_active.ss tools/mgba_scripts/cm_solo_gift_test.lua 3 WANT=pc
+# Solo gifts tier 2 (2026-12-10; ruling 2026-12-08): the Daycare egg and an in-game trade's Pokemon go to the PC; the
+# CM_SOLO_OLD_GIFTS build (the wrappers' moves dropped) must FAIL. A lone mon is never moved.
+CM_SOLO_OLD_GIFTS=1 python3 tools/inject_character_mode.py > build/solo_oldgifts_build.log 2>&1 \
+  && CM_SOLO_OLD_TWO=1 python3 tools/inject_character_mode.py > build/solo_oldtwo_build.log 2>&1 \
+  && for m in egg trade; do python3 -I tools/tests/build_solo_gifts2_testrom.py $m lazarus_cm.gba lazarus_cm_solo$m.gba \
+     && python3 -I tools/tests/build_solo_gifts2_testrom.py $m lazarus_cm_oldgifts.gba lazarus_cm_solo${m}_ctl.gba; done \
+     > build/solo_gifts2_build.log 2>&1 || { echo "[FAIL] Solo gifts 2 test ROMs"; fail=1; }
+solo_case egg PASS lazarus_cm_soloegg tools/savestates/solo_active.ss tools/mgba_scripts/cm_solo_gifts2_test.lua 2 MODE=egg WANT=pc
+solo_case egg_off PASS lazarus_cm_soloegg tools/savestates/solo_active.ss tools/mgba_scripts/cm_solo_gifts2_test.lua 2 \
+    MODE=egg WANT=party SOLO_OFF=1
+solo_case egg_ctl FAIL lazarus_cm_soloegg_ctl tools/savestates/solo_active.ss tools/mgba_scripts/cm_solo_gifts2_test.lua 2 MODE=egg WANT=pc
+solo_case trade PASS lazarus_cm_solotrade tools/savestates/solo_active.ss tools/mgba_scripts/cm_solo_gifts2_test.lua 2 MODE=trade WANT=pc
+solo_case trade_lone PASS lazarus_cm_solotrade tools/savestates/solo_active.ss tools/mgba_scripts/cm_solo_gifts2_test.lua 2 \
+    MODE=trade LONE=1
+solo_case trade_ctl FAIL lazarus_cm_solotrade_ctl tools/savestates/solo_active.ss tools/mgba_scripts/cm_solo_gifts2_test.lua 2 MODE=trade WANT=pc
+# 1-vs-2 (2026-12-10; ruling 2026-12-08): two trainers vs one family member still get the family copy; CM_SOLO_OLD_TWO FAILS
+solo_case two PASS lazarus_cm tools/savestates/del_end.ss tools/mgba_scripts/cm_solo_battle_test.lua 8 \
+    MGBA_HEADLESS_DEBUGGER=1 SOLO=25 TWO=1
+solo_case two_ctl FAIL lazarus_cm_oldtwo tools/savestates/del_end.ss tools/mgba_scripts/cm_solo_battle_test.lua 8 \
+    MGBA_HEADLESS_DEBUGGER=1 SOLO=25 TWO=1
 
 echo
 [ $fail -eq 0 ] && echo "LIVE SUITE: ALL PASS" || echo "LIVE SUITE: FAILURES"
