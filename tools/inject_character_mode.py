@@ -736,6 +736,11 @@ SOLO_TIER_CONTROLS = ("CM_NO_SOLO", "CM_NO_MOVEBEST", "CM_NO_BEHAVIOUR", "CM_NO_
                       "CM_NO_LEGACY_FORMS", "CM_NO_LEGACY_EFFECTS")
 
 
+def beh3_off():
+    """Behaviour round 3 left out: its own control, or any older tier's control (they pin earlier releases)."""
+    return os.environ.get("CM_NO_BEH3") == "1" or not solo_on()
+
+
 def solo_on():
     return not any(os.environ.get(k) == "1" for k in SOLO_TIER_CONTROLS)
 
@@ -1597,6 +1602,8 @@ def main():
     out_rom = BUILD / "lazarus_cm.gba"
     if os.environ.get("CM_NO_SOLO") == "1":            # Solo control = the previous release (the shipped BPS is left alone)
         out_rom = BUILD / "lazarus_cm_nosolo.gba"
+    elif os.environ.get("CM_NO_BEH3") == "1":           # behaviour round 3 control = the previous release (55e6714)
+        out_rom = BUILD / "lazarus_cm_nobeh3.gba"
     elif SOLO_CTL_SUFFIX:                               # live-layer controls (never shipped)
         out_rom = BUILD / ("lazarus_cm%s.gba" % SOLO_CTL_SUFFIX)
     free = free_tutors(data, cm, FREE_TUTOR_GATE, FREE_TUTOR_BP_CONFIRM, FREE_TUTOR_TEXT)
@@ -1640,7 +1647,13 @@ def main():
     else:
         sys.path.insert(0, str(HERE))
         import bpatch
-        _bc = bpatch.apply(data, bpatch.load(ROOT / "tools/character_mode/behaviour_cards.json"))
+        _cards = bpatch.load(ROOT / "tools/character_mode/behaviour_cards.json")
+        # Round 3 (2026-12-11: Disable 4-7, Encore 4-8, Taunt 3-5, Flail / Reversal Gen IV bands; edits tagged "round": 3).
+        # Newest tier: CM_NO_BEH3=1 builds build/lazarus_cm_nobeh3.gba = the previous release (55e6714) byte for byte, and
+        # every older tier's control (SOLO_TIER_CONTROLS) leaves round 3 out too, so each still equals its own pin.
+        if beh3_off():
+            _cards = dict(_cards, edits=[e for e in _cards["edits"] if e.get("round") != 3])
+        _bc = bpatch.apply(data, _cards)
         print(f"behaviour cards: {sum(_bc.values())} edits, {len(_bc)} cards")
     # Pokemon Legacy balance pass (2026-11-28): tools/legacy.py (rows tools/character_mode/legacy_changes.json, tables via
     # tools/legacypatch.py). Last writer: its move rows stack on the best-version values, its stats / abilities / evolutions /

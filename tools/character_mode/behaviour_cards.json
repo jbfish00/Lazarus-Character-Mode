@@ -483,6 +483,114 @@
    "from": "3f972808",
    "to": "66972808",
    "why": "jump to the HP-loss script -> the return after it"
+  },
+  {
+   "card": "Disable 4-7 (Gen IV)",
+   "kind": "blob",
+   "addr": "0x081790e8",
+   "from": "f0b5de4600b5d64600b5ce4600b5c6468c4600b589b0049015981204140c02046046129e3604360c14990796139d09048088090c1b042d040f19bb461b0c2d0c",
+   "to": "0bb57cf087fc000c032108400430021c0bbc134300bdc04607b57cf07bfc000c052343431b0c043307bc00bd0db57cf071fc000c03214143090c03310dbc00bd",
+   "why": "Random-turn stubs for Disable / Encore / Taunt in dead UnusedBlitBitmapRect",
+   "round": 3
+  },
+  {
+   "card": "Disable 4-7 (Gen IV)",
+   "kind": "hook",
+   "addr": "0x080a3c1a",
+   "from": "04221343",
+   "to": "d5f065fa",
+   "why": "fixed 4 -> 4 + Random() & 3",
+   "round": 3
+  },
+  {
+   "card": "Encore 4-8 (Gen IV)",
+   "kind": "hook",
+   "addr": "0x080a3d62",
+   "from": "5b420333",
+   "to": "d5f0cdf9",
+   "why": "3 (+1 if target moves later) -> 4 + Random() % 5",
+   "round": 3
+  },
+  {
+   "card": "Encore 4-8 (Gen IV)",
+   "kind": "inplace",
+   "addr": "0x080a3d7c",
+   "from": "0323",
+   "to": "f1e7",
+   "why": "no-target fallback 3 -> the same stub",
+   "round": 3
+  },
+  {
+   "card": "Taunt 3-5 (Gen IV)",
+   "kind": "hook",
+   "addr": "0x080a5b34",
+   "from": "49410331",
+   "to": "d3f0eefa",
+   "why": "3 (+1 if target moves later) -> 3 + Random() % 3",
+   "round": 3
+  },
+  {
+   "card": "Taunt 3-5 (Gen IV)",
+   "kind": "inplace",
+   "addr": "0x080a5b88",
+   "from": "0421",
+   "to": "d4e7",
+   "why": "fallback 4 -> the same stub",
+   "round": 3
+  },
+  {
+   "card": "Flail / Reversal Gen IV bands",
+   "kind": "imm",
+   "addr": "0x080cc1a4",
+   "from": "3022",
+   "to": "4022",
+   "why": "HP scale 48 -> 64",
+   "round": 3
+  },
+  {
+   "card": "Flail / Reversal Gen IV bands",
+   "kind": "imm",
+   "addr": "0x080cc1b4",
+   "from": "0428",
+   "to": "0528",
+   "why": "band edge in 64ths (Gen IV 1/5/12/21/42/64)",
+   "round": 3
+  },
+  {
+   "card": "Flail / Reversal Gen IV bands",
+   "kind": "imm",
+   "addr": "0x080cc1ba",
+   "from": "0928",
+   "to": "0c28",
+   "why": "band edge in 64ths (Gen IV 1/5/12/21/42/64)",
+   "round": 3
+  },
+  {
+   "card": "Flail / Reversal Gen IV bands",
+   "kind": "imm",
+   "addr": "0x080cc1c0",
+   "from": "1028",
+   "to": "1528",
+   "why": "band edge in 64ths (Gen IV 1/5/12/21/42/64)",
+   "round": 3
+  },
+  {
+   "card": "Flail / Reversal Gen IV bands",
+   "kind": "imm",
+   "addr": "0x080cc1c6",
+   "from": "2028",
+   "to": "2a28",
+   "why": "band edge in 64ths (Gen IV 1/5/12/21/42/64)",
+   "round": 3
+  },
+  {
+   "card": "Flail / Reversal Gen IV bands",
+   "kind": "imm",
+   "addr": "0x080cc1ce",
+   "from": "3028",
+   "to": "4028",
+   "why": "band edge in 64ths (Gen IV 1/5/12/21/42/64)",
+   "round": 3
   }
  ]
 }

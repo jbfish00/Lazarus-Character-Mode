@@ -383,6 +383,11 @@ solo_case two PASS lazarus_cm tools/savestates/del_end.ss tools/mgba_scripts/cm_
     MGBA_HEADLESS_DEBUGGER=1 SOLO=25 TWO=1
 solo_case two_ctl FAIL lazarus_cm_oldtwo tools/savestates/del_end.ss tools/mgba_scripts/cm_solo_battle_test.lua 8 \
     MGBA_HEADLESS_DEBUGGER=1 SOLO=25 TWO=1
+# Behaviour round 3 (2026-12-11): Disable 4-7 / Encore 4-8 / Taunt 3-5 stubs and Flail's 64ths, run on the emulated CPU
+# from the real hook sites (cm_beh3_test.lua); the CM_NO_BEH3 build (the previous release) must FAIL.
+CM_NO_BEH3=1 python3 tools/inject_character_mode.py > build/beh3_ctl_build.log 2>&1 || { echo "[FAIL] CM_NO_BEH3 build"; fail=1; }
+solo_case beh3 PASS lazarus_cm tools/savestates/del_end.ss tools/mgba_scripts/cm_beh3_test.lua 5 MGBA_HEADLESS_DEBUGGER=1
+solo_case beh3_ctl FAIL lazarus_cm_nobeh3 tools/savestates/del_end.ss tools/mgba_scripts/cm_beh3_test.lua 5 MGBA_HEADLESS_DEBUGGER=1
 
 echo
 [ $fail -eq 0 ] && echo "LIVE SUITE: ALL PASS" || echo "LIVE SUITE: FAILURES"
