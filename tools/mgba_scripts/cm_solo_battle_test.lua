@@ -15,7 +15,13 @@
 --            foe made fast, strong and bulky; FIGHT until the foe's hit lands. SOLO=25: Pikachu faints with Popplio alive
 --            -> a lost battle (gBattleOutcome 2, 800 frames after the faint), Popplio never sent out, afterwards
 --            [Popplio, Pikachu] with Pikachu healed by the whiteout. SOLO=0: Popplio leads and faints; the battle goes on.
--- Env: SOLO, TWO, WHITE, CM_EXPECT_CHECKS, CM_SHOT (png prefix).
+--   EVO=1:   evolution (2026-12-20; as Seaglass's layer): slot 1 is re-encoded as Caterpie (10) Lv6, 1 EXP short of Lv7
+--            (Medium Fast 343), one move (Tackle); the foe is set to 1 HP and FIGHT wins. SOLO=10: the battle party is
+--            [Caterpie] alone, Caterpie (battle slot 0, real slot 1) levels, and after the battle the real slot 1 evolves
+--            into Metapod (11) while Popplio (slot 0) is untouched: CM_SoloFinishBattle remaps gLeveledUpInBattle from
+--            battle slots to real slots. The CM_SOLO_OLD_EVO build checks Popplio instead and FAILS. SOLO=0: Popplio
+--            leads and wins; the native path: slot 1 is Metapod exactly when its level reached 7 (party Exp. Share).
+-- Env: SOLO, TWO, WHITE, EVO, CM_EXPECT_CHECKS, CM_SHOT (png prefix).
 local H = dofile("tools/mgba_scripts/harness.lua")
 local FLAG_CM, VAR_SOLO, VAR_HI, VAR_LO = 0x2B0, 0x40E2, 0x40E3, 0x40E5
 local SOLO = tonumber(os.getenv("SOLO") or "25")
@@ -29,6 +35,8 @@ local PIKACHU = "88f27b1b6b49c93cbbd5d5d5d5d5d5d5d5d50202bbd5d5d5d5d5d500959b000
 local K = H.KEY
 local introAt, inBattle, after, done = nil, nil, nil, false
 local WHITE = os.getenv("WHITE") == "1"
+local EVO = os.getenv("EVO") == "1"
+local wonAt, evoSet = nil, false
 local OUTCOME = 0x020006A0                 -- gBattleOutcome (intake/data/lazarus.symmatch.json; WHITE asserts it both ways)
 local weakened, faintAt, outcomeAfter, xSent, endedAt = false, nil, nil, false, nil
 local function cptr() return (H.varGet(VAR_HI) << 16) | H.varGet(VAR_LO) end
@@ -78,6 +86,12 @@ H.onFrame(function(f)
         assert(#PIKACHU == 200, "Pikachu fixture is " .. #PIKACHU .. " hex chars")
         for i = 0, 99 do emu:write8(H.gPlayerParty + 100 + i, tonumber(PIKACHU:sub(2 * i + 1, 2 * i + 2), 16)) end
         emu:write8(H.gPlayerPartyCount, 2)
+        if EVO then   -- Caterpie Lv6, 342 EXP (Lv7 = 343), Tackle only (a full move list would prompt on Metapod's Harden)
+            D.edit(H.gPlayerParty + 100, function(g, a) g.species = 10; g.item = 0; g.exp = 342; a.moves = {33, 0, 0, 0}; a.pp = {35, 0, 0, 0} end)
+            emu:write8(H.gPlayerParty + 100 + 0x54, 6)
+            local m = D.decode(H.gPlayerParty + 100)
+            H.log(string.format("EVO: slot 1 species %d exp %d checksum ok %s", m.species, m.exp, tostring(m.ok)))
+        end
         local a = H.flagAddr(FLAG_CM); emu:write8(a, emu:read8(a) & (0xFF ~ (1 << (FLAG_CM % 8))))
         H.varSet(VAR_SOLO, SOLO); H.varSet(VAR_HI, 0); H.varSet(VAR_LO, 0)
         local p = party()
@@ -94,6 +108,46 @@ H.onFrame(function(f)
         if SHOT then emu:screenshot(SHOT .. "_battle.png") end
     end
     if introAt and SHOT and f == introAt + 560 then emu:screenshot(SHOT .. "_menu.png") end
+    if EVO and introAt and inBattle and f >= introAt + 420 and not wonAt then
+        if not evoSet then evoSet = true; H.log("EVO: battler 0 species " .. emu:read16(GBATTLEMONS)) end
+        if emu:read16(GBATTLEMONS + 0x60 + 0x2A) > 1 then emu:write16(GBATTLEMONS + 0x60 + 0x2A, 1) end   -- foe 1 HP (never revived)
+        emu:write16(GBATTLEMONS + 0x06, 999)                                                              -- ours first
+        if emu:read8(OUTCOME) == 1 then wonAt = f; H.log("EVO: won at f=" .. f) end
+        if SHOT and (f - introAt) % 200 == 0 then
+            emu:screenshot(SHOT .. "_e" .. (f - introAt) .. ".png")
+            H.log(string.format("EVO f+%d: hp ours %d foe %d outcome %d", f - introAt, emu:read16(GBATTLEMONS + 0x2A), emu:read16(GBATTLEMONS + 0x60 + 0x2A), emu:read8(OUTCOME)))
+        end
+        -- the action and move cursors are remembered across battles: steer to FIGHT / move 1 (top-left) before each A
+        local k = (f - introAt) % 140
+        if k == 0 or k == 54 then H.press(K.LEFT, 4) elseif k == 12 or k == 66 then H.press(K.UP, 4)
+        elseif k == 24 or k == 78 then H.press(K.A, 4) elseif k == 110 then H.press(K.B, 4) end
+    end
+    -- after the win only A (B would cancel the evolution scene)
+    if EVO and wonAt and not done and f > wonAt and (f - wonAt) % 60 == 30 then H.press(K.A, 4) end
+    if EVO and not done and ((wonAt and f == wonAt + 3000) or f == 16000) then
+        done = true
+        local p = party()
+        local lv1 = emu:read8(H.gPlayerParty + 100 + 0x54)
+        after = {count = emu:read8(H.gPlayerPartyCount), s0 = p[1], s1 = p[2], ptr = cptr()}
+        H.log(string.format("EVO after: party count=%d [%d,%d] slot 1 Lv%d copy=%08X", after.count, p[1], p[2], lv1, after.ptr))
+        if SHOT then emu:screenshot(SHOT .. "_after.png") end
+        H.assertTrue("EVO: a wild battle started (intro seen)", introAt ~= nil and inBattle ~= nil)
+        if not introAt or not inBattle then H.finish() return end
+        H.assertTrue("EVO: the battle was won", wonAt ~= nil)
+        if SOLO ~= 0 then
+            H.assertEq("EVO: battle party = the family only (count)", inBattle.count, 1)
+            H.assertEq("EVO: the mon sent out is Caterpie", inBattle.sent, 10)
+            H.assertTrue("EVO: Caterpie reached Lv7", lv1 >= 7)
+            H.assertEq("EVO: real slot 1 evolved into Metapod", after.s1, 11)
+            H.assertTrue("EVO: Popplio (slot 0) untouched, party count 2", after.count == 2 and after.s0 == 728)
+            H.assertEq("EVO: the copy pointer is cleared", after.ptr, 0)
+        else
+            H.assertEq("EVO off: Popplio (slot 0) is sent out", inBattle.sent, 728)
+            H.assertEq("EVO off: slot 1 is Metapod exactly when it reached Lv7", after.s1, lv1 >= 7 and 11 or 10)
+        end
+        H.finish() return
+    end
+    if EVO then return end
     if WHITE and introAt and f >= introAt + 420 then
         if not weakened then
             weakened = true

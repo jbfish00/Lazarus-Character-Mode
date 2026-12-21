@@ -359,6 +359,16 @@ solo_case white_off PASS lazarus_cm tools/savestates/del_end.ss tools/mgba_scrip
     MGBA_HEADLESS_DEBUGGER=1 SOLO=0 WHITE=1
 solo_case white_ctl FAIL lazarus_cm_nosolo tools/savestates/del_end.ss tools/mgba_scripts/cm_solo_battle_test.lua 9 \
     MGBA_HEADLESS_DEBUGGER=1 SOLO=25 WHITE=1
+# evolution (2026-12-20): slot 1 re-encoded as Caterpie Lv6, 1 EXP short of Lv7; Solo Caterpie wins a wild battle alone and
+# the REAL slot 1 evolves into Metapod, Popplio untouched (gLeveledUpInBattle remapped from battle to real slots). Solo off:
+# Popplio fights, slot 1 is Metapod exactly when it reached Lv7. CM_SOLO_OLD_EVO (bits left on battle slots) FAILS.
+CM_SOLO_OLD_EVO=1 python3 tools/inject_character_mode.py > build/solo_oldevo_build.log 2>&1 || { echo "[FAIL] Solo oldevo control build"; fail=1; }
+solo_case evo PASS lazarus_cm tools/savestates/del_end.ss tools/mgba_scripts/cm_solo_battle_test.lua 8 \
+    MGBA_HEADLESS_DEBUGGER=1 SOLO=10 EVO=1
+solo_case evo_off PASS lazarus_cm tools/savestates/del_end.ss tools/mgba_scripts/cm_solo_battle_test.lua 4 \
+    MGBA_HEADLESS_DEBUGGER=1 SOLO=0 EVO=1
+solo_case evo_ctl FAIL lazarus_cm_oldevo tools/savestates/del_end.ss tools/mgba_scripts/cm_solo_battle_test.lua 8 \
+    MGBA_HEADLESS_DEBUGGER=1 SOLO=10 EVO=1
 # catching: CM off, VAR_SOLO = Popplio, Hoppip at full HP, seed 2 (it breaks out without the guarantee)
 solo_case catch PASS lazarus_cm tools/savestates/battle_bag.ss tools/mgba_scripts/cm_sure_catch_test.lua 2 \
     MGBA_HEADLESS_DEBUGGER=1 CM_ON=0 SOLO=728 SEED=2 EXPECT=sure
