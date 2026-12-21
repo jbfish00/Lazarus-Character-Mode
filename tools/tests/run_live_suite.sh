@@ -350,6 +350,15 @@ solo_case battle_off PASS lazarus_cm tools/savestates/del_end.ss tools/mgba_scri
     MGBA_HEADLESS_DEBUGGER=1 SOLO=0
 solo_case battle_ctl FAIL lazarus_cm_nosolo tools/savestates/del_end.ss tools/mgba_scripts/cm_solo_battle_test.lua 8 \
     MGBA_HEADLESS_DEBUGGER=1 SOLO=25
+# blackout (2026-12-20): the battler at 1 HP, the foe made to hit first. Solo: Pikachu faints with Popplio alive -> a lost
+# battle (gBattleOutcome 2), Popplio never sent out, [Popplio, Pikachu] back with Pikachu healed. Solo off: Popplio faints,
+# the battle goes on (outcome 0). The CM_NO_SOLO build fields the whole party: FAILS.
+solo_case white PASS lazarus_cm tools/savestates/del_end.ss tools/mgba_scripts/cm_solo_battle_test.lua 9 \
+    MGBA_HEADLESS_DEBUGGER=1 SOLO=25 WHITE=1
+solo_case white_off PASS lazarus_cm tools/savestates/del_end.ss tools/mgba_scripts/cm_solo_battle_test.lua 3 \
+    MGBA_HEADLESS_DEBUGGER=1 SOLO=0 WHITE=1
+solo_case white_ctl FAIL lazarus_cm_nosolo tools/savestates/del_end.ss tools/mgba_scripts/cm_solo_battle_test.lua 9 \
+    MGBA_HEADLESS_DEBUGGER=1 SOLO=25 WHITE=1
 # catching: CM off, VAR_SOLO = Popplio, Hoppip at full HP, seed 2 (it breaks out without the guarantee)
 solo_case catch PASS lazarus_cm tools/savestates/battle_bag.ss tools/mgba_scripts/cm_sure_catch_test.lua 2 \
     MGBA_HEADLESS_DEBUGGER=1 CM_ON=0 SOLO=728 SEED=2 EXPECT=sure

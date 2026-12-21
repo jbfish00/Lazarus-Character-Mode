@@ -11,7 +11,11 @@
 --            hooked literal 0x080811B8) and cleared again at the end of that frame, so only Solo's decision sees two
 --            trainers. With one family member the copy is still made (the SOLO=25 assertions); the CM_SOLO_OLD_TWO
 --            build keeps the whole party there and FAILS them.
--- Env: SOLO, TWO, CM_EXPECT_CHECKS, CM_SHOT (png prefix).
+--   WHITE=1: blackout (2026-12-20; as Seaglass's layer): at the action menu the battler's HP is set to 1 (once) and the
+--            foe made fast, strong and bulky; FIGHT until the foe's hit lands. SOLO=25: Pikachu faints with Popplio alive
+--            -> a lost battle (gBattleOutcome 2, 800 frames after the faint), Popplio never sent out, afterwards
+--            [Popplio, Pikachu] with Pikachu healed by the whiteout. SOLO=0: Popplio leads and faints; the battle goes on.
+-- Env: SOLO, TWO, WHITE, CM_EXPECT_CHECKS, CM_SHOT (png prefix).
 local H = dofile("tools/mgba_scripts/harness.lua")
 local FLAG_CM, VAR_SOLO, VAR_HI, VAR_LO = 0x2B0, 0x40E2, 0x40E3, 0x40E5
 local SOLO = tonumber(os.getenv("SOLO") or "25")
@@ -24,6 +28,10 @@ local PIKACHU = "88f27b1b6b49c93cbbd5d5d5d5d5d5d5d5d50202bbd5d5d5d5d5d500959b000
     .. "b227fda59a27e3bbb227e3bbb227e3bbb227e3e1372627e9951be3bbb2270000000005ff120012000b000a000e0009000c00"
 local K = H.KEY
 local introAt, inBattle, after, done = nil, nil, nil, false
+local WHITE = os.getenv("WHITE") == "1"
+local OUTCOME = 0x020006A0                 -- gBattleOutcome (intake/data/lazarus.symmatch.json; WHITE asserts it both ways)
+local weakened, faintAt, outcomeAfter, xSent, endedAt = false, nil, nil, false, nil
+local function cptr() return (H.varGet(VAR_HI) << 16) | H.varGet(VAR_LO) end
 local FLAGS, TWO_OPP, twoSet, twoCleared = 0x020002C0, 1 << 15, nil, false
 if os.getenv("TWO") == "1" then
     local fn = emu:read32(0x080811B8) & ~1
@@ -86,13 +94,58 @@ H.onFrame(function(f)
         if SHOT then emu:screenshot(SHOT .. "_battle.png") end
     end
     if introAt and SHOT and f == introAt + 560 then emu:screenshot(SHOT .. "_menu.png") end
+    if WHITE and introAt and f >= introAt + 420 then
+        if not weakened then
+            weakened = true
+            emu:write16(GBATTLEMONS + 0x2A, 1); emu:write16(GBATTLEMONS + 0x02, 1); emu:write16(GBATTLEMONS + 0x08, 1)   -- ours: 1 HP, attack + sp. atk 1
+            H.log("WHITE: battler 0 (species " .. emu:read16(GBATTLEMONS) .. ") at 1 HP")
+        end
+        if not faintAt then
+            emu:write16(GBATTLEMONS + 0x60 + 0x2A, 500); emu:write16(GBATTLEMONS + 0x60 + 0x06, 999)
+            emu:write16(GBATTLEMONS + 0x60 + 0x02, 999); emu:write16(GBATTLEMONS + 0x60 + 0x08, 999)   -- foe: bulky, first, strong
+        if SHOT and (f - introAt) % 300 == 0 then emu:screenshot(SHOT .. "_w" .. (f - introAt) .. ".png") end
+            if emu:read16(GBATTLEMONS + 0x2A) == 0 then faintAt = f; H.log("WHITE: battler 0 fainted at f=" .. f) end
+        end
+        if SOLO ~= 0 and emu:read16(GBATTLEMONS) == 728 then xSent = true end
+        if faintAt and f == faintAt + 800 then outcomeAfter = emu:read8(OUTCOME); H.log("WHITE: gBattleOutcome 800 frames after the faint: " .. outcomeAfter) end
+        if not endedAt and faintAt and SOLO ~= 0 and inBattle.ptr ~= 0 and cptr() == 0 then endedAt = f; H.log("WHITE: battle ended at f=" .. f) end
+        if not endedAt and faintAt and SOLO == 0 and f == faintAt + 900 then endedAt = f end
+        if faintAt and SOLO ~= 0 and not endedAt and (f - faintAt) % 60 == 0 then H.press(K.B, 4) end
+        if endedAt and SOLO ~= 0 and f < endedAt + 1500 and (f - endedAt) % 60 == 0 then H.press(K.A, 4) end
+    end
+    if WHITE and introAt and f > introAt + 420 and not faintAt and f < introAt + 6000 then
+        local k = (f - introAt) % 120
+        if k == 0 then H.press(K.A, 4) elseif k == 40 then H.press(K.A, 4) elseif k == 80 then H.press(K.B, 4) end
+    end
+    if WHITE and not done and ((endedAt and f == endedAt + (SOLO ~= 0 and 1600 or 1)) or f == 16000) then
+        done = true
+        local p = party()
+        after = {count = emu:read8(H.gPlayerPartyCount), s0 = p[1], s1 = p[2], ptr = cptr()}
+        H.log(string.format("after: party count=%d [%d,%d] copy=%08X", after.count, p[1], p[2], after.ptr))
+        if SHOT then emu:screenshot(SHOT .. "_after.png") end
+        H.assertTrue("a wild battle started (intro seen)", introAt ~= nil)
+        if not introAt then H.finish() return end
+        H.assertTrue("WHITE: battler 0 fainted", faintAt ~= nil)
+        H.assertEq("WHITE: gBattleOutcome 800 frames after the faint", outcomeAfter or -1, SOLO ~= 0 and 2 or 0)
+        if SOLO ~= 0 then
+            H.assertEq("WHITE: battle party = the family only (count)", inBattle.count, 1)
+            H.assertEq("WHITE: the mon sent out is Pikachu", inBattle.sent, 25)
+            H.assertEq("WHITE: Popplio (not family) never sent out", xSent and 1 or 0, 0)
+            H.assertTrue("WHITE: after, [Popplio, Pikachu] in their own slots", after.count == 2 and after.s0 == 728 and after.s1 == 25)
+            local hp, mx = emu:read16(H.gPlayerParty + 100 + 0x56), emu:read16(H.gPlayerParty + 100 + 0x58)
+            H.log("WHITE: Pikachu hp " .. hp .. "/" .. mx)
+            H.assertTrue("WHITE: the whiteout healed Pikachu (HP = max)", hp == mx and hp > 0)
+            H.assertEq("WHITE: the copy pointer is cleared", after.ptr, 0)
+        end
+        H.finish()
+    end
     -- run: the action menu's Run is bottom-right; B clears text, the cycle repeats until the battle is over
-    if introAt and f > introAt + 420 and f < introAt + 3000 and not after then
+    if not WHITE and introAt and f > introAt + 420 and f < introAt + 3000 and not after then
         local k = (f - introAt) % 120
         if k == 0 then H.press(K.RIGHT, 4) elseif k == 20 then H.press(K.DOWN, 4)
         elseif k == 40 then H.press(K.A, 4) elseif k == 80 then H.press(K.B, 4) end
     end
-    if done then return end
+    if done or WHITE then return end
     if (introAt and f == introAt + 3200) or f == 14000 then
         done = true
         local p = party()
