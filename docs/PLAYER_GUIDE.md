@@ -146,7 +146,7 @@ that no Pokémon has to learn.
 
 | What changed | Contents |
 |---|---|
-| [Moves](changes/MOVES.md) | 510 moves with new power, accuracy, PP, effect chance, priority or type; 26 that work differently; high-critical moves |
+| [Moves](changes/MOVES.md) | 510 moves with new power, accuracy, PP, effect chance, priority or type; 24 that work differently; high-critical moves |
 | [Abilities](changes/ABILITIES.md) | 18 abilities that work differently; 75 Pokémon with new abilities |
 | [Pokémon](changes/POKEMON.md) | everything new per Pokémon, in one entry each (326 Pokémon) |
 | [Evolutions](changes/EVOLUTIONS.md) | 4 new ways to evolve, 8 earlier evolution levels |

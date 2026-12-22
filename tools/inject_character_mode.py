@@ -1649,7 +1649,7 @@ def main():
         sys.path.insert(0, str(HERE))
         import bpatch
         _cards = bpatch.load(ROOT / "tools/character_mode/behaviour_cards.json")
-        # Round 3 (2026-12-11: Disable 4-7, Encore 4-8, Taunt 3-5, Flail / Reversal Gen IV bands; edits tagged "round": 3).
+        # Round 3 (2026-12-11: Disable 4-7, Encore 4-8, Taunt 3-5; edits tagged "round": 3).
         # Newest tier: CM_NO_BEH3=1 builds build/lazarus_cm_nobeh3.gba = the previous release (55e6714) byte for byte, and
         # every older tier's control (SOLO_TIER_CONTROLS) leaves round 3 out too, so each still equals its own pin.
         if beh3_off():
