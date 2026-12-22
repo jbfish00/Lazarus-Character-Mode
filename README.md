@@ -1,5 +1,14 @@
 # Character Mode for Pokemon Lazarus v2.0
 
+<!-- player-docs:start -->
+## Start here
+
+- **[Player guide](docs/PLAYER_GUIDE.md)**: install or update, turn each feature on, and where to find everything in the game
+- **[Everything that changed](docs/changes/README.md)** from the original hack: [moves](docs/changes/MOVES.md) · [abilities](docs/changes/ABILITIES.md) · [Pokémon](docs/changes/POKEMON.md) · [evolutions](docs/changes/EVOLUTIONS.md) · [TMs, tutors and egg moves](docs/changes/TMS_AND_EGG_MOVES.md)
+- **Current release:** `lazarus_cm.bps`; the patched ROM's sha1 is `fb9561f4e6f7b96279c3e283a3849fcf530593e0`. Build lines further down this page are a history of older releases.
+
+<!-- player-docs:end -->
+
 An opt-in game mode where you play as an iconic Pokemon character — a
 protagonist, rival, gym leader, Elite Four member, champion, villain, or
 anime cast member — and are restricted to catching and keeping only that
