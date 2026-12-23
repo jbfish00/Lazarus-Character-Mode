@@ -137,7 +137,6 @@ that no Pokémon has to learn.
   with Caterpie because Lazarus has no Gible.
 - Lazarus's own cheat codes (`ILOVEALOLA`, the `MONO...` codes and so on) still work.
 - Eggs always join your party. If the Pokémon that hatches is off your roster, it goes to the PC.
-- 18 characters have no portrait in the confirmation message. The mode still works.
 - Pokémon you already own keep their old stats until the game recalculates them: level them up, or put them in the PC and take
   them out again.
 - A Solo number Lazarus doesn't have gives the game's normal "invalid code" message.

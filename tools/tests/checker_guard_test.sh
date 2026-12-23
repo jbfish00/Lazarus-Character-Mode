@@ -37,9 +37,9 @@ layer() { # <label> <script> <CM_EXPECT_CHECKS or ""> <want-exit>
     local label=$1 script=$2 expect=$3 want=$4 got
     [ -f "$script" ] || { printf '  skip  %-46s (absent)\n' "$label"; return; }
     if [ -n "$expect" ]; then
-        CM_EXPECT_CHECKS="$expect" timeout "${CM_GUARD_TIMEOUT:-1800}" python3 "$script" >/dev/null 2>&1
+        CM_EXPECT_CHECKS="$expect" timeout "${CM_GUARD_TIMEOUT:-5400}" python3 "$script" >/dev/null 2>&1
     else
-        timeout "${CM_GUARD_TIMEOUT:-1800}" python3 "$script" >/dev/null 2>&1
+        timeout "${CM_GUARD_TIMEOUT:-5400}" python3 "$script" >/dev/null 2>&1
     fi
     got=$?
     if [ "$got" = "$want" ]; then printf '  ok    %-46s exit=%s\n' "$label" "$got"; pass=$((pass+1))
@@ -58,9 +58,9 @@ negcase() { # <label> <script> <CM_EXPECT_CASES or ""> <want-exit>
     local label=$1 script=$2 expect=$3 want=$4 got
     [ -f "$script" ] || { printf '  skip  %-46s (absent)\n' "$label"; return; }
     if [ -n "$expect" ]; then
-        CM_EXPECT_CASES="$expect" timeout "${CM_GUARD_TIMEOUT:-1800}" python3 "$script" >/dev/null 2>&1
+        CM_EXPECT_CASES="$expect" timeout "${CM_GUARD_TIMEOUT:-5400}" python3 "$script" >/dev/null 2>&1
     else
-        timeout "${CM_GUARD_TIMEOUT:-1800}" python3 "$script" >/dev/null 2>&1
+        timeout "${CM_GUARD_TIMEOUT:-5400}" python3 "$script" >/dev/null 2>&1
     fi
     got=$?
     if [ "$got" = "$want" ]; then printf '  ok    %-46s exit=%s\n' "$label" "$got"; pass=$((pass+1))

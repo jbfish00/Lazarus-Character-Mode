@@ -150,7 +150,7 @@ WILDMONS_ADDR  = 0x09600000  # 238*stride      -> must end before LEGENDARY_ADDR
 # clearance before the sprite table. Both ends are asserted below.
 LEGENDARY_ADDR = 0x09614000  # 238*stride      -> must end before 0x09620000
 CM_SPRITE_PTRS_ADDR  = 0x09620000   # Phase 3, separate free run; additive table
-CM_SPRITE_BLOBS_ADDR = 0x09620800
+CM_SPRITE_BLOBS_ADDR = 0x09680000   # 2026-12-23: 197 KB, moved past the renderer in the same run
 # Mugshot renderer (src/character_sprite.c). A SEPARATE compile unit from the
 # main shim, which is already 1771 B in the 2048 B window before BITMAPS_ADDR
 # -- adding to it would overflow into the bitmaps. Placed past the sprite blobs
@@ -1389,9 +1389,11 @@ def main():
         _blobs = _spr_b.read_bytes()
         _offs = _spr_o.read_bytes()
         assert len(_offs) == NUM_CHARACTERS * 8, (len(_offs), NUM_CHARACTERS)
-        assert CM_SPRITE_BLOBS_ADDR + len(_blobs) <= CM_MUGSHOT_ADDR, (
-            f"sprite blobs end at {CM_SPRITE_BLOBS_ADDR + len(_blobs):#x}, past "
-            f"the mugshot renderer at {CM_MUGSHOT_ADDR:#x} -- move it up")
+        # splice() refuses any byte already written, so an overlap stops the build; this names the two by hand
+        assert (CM_SPRITE_BLOBS_ADDR + len(_blobs) <= CM_MUGSHOT_ADDR
+                or CM_SPRITE_BLOBS_ADDR >= CM_MUGSHOT_ADDR + 0x8000), (
+            f"sprite blobs {CM_SPRITE_BLOBS_ADDR:#x}-{CM_SPRITE_BLOBS_ADDR + len(_blobs):#x} reach "
+            f"the mugshot renderer at {CM_MUGSHOT_ADDR:#x}")
         _ptrs = bytearray()
         _wired = 0
         for _i in range(NUM_CHARACTERS):

@@ -5,9 +5,11 @@
 
 - **[Player guide](docs/PLAYER_GUIDE.md)**: install or update, turn each feature on, and where to find everything in the game
 - **[Everything that changed](docs/changes/README.md)** from the original hack: [moves](docs/changes/MOVES.md) · [abilities](docs/changes/ABILITIES.md) · [Pokémon](docs/changes/POKEMON.md) · [evolutions](docs/changes/EVOLUTIONS.md) · [TMs, tutors and egg moves](docs/changes/TMS_AND_EGG_MOVES.md)
-- **Current release:** `lazarus_cm.bps`; the patched ROM's sha1 is `a3eef76b7cf90675aed8453b52a156e699f01d3e`. Build lines further down this page are a history of older releases.
+- **Current release:** `lazarus_cm.bps`; the patched ROM's sha1 is `b56b213074bfa6ba705ff7a5c776900fb87c0bb6`. Build lines further down this page are a history of older releases.
 
 <!-- player-docs:end -->
+
+- **2026-12-23, new and better character art:** every character you can pick now has a trainer picture and a walking sprite, and the weaker ones were redrawn or replaced (artists in `CREDITS.md`).
 
 An opt-in game mode where you play as an iconic Pokemon character — a
 protagonist, rival, gym leader, Elite Four member, champion, villain, or
