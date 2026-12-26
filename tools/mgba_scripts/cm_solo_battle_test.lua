@@ -37,6 +37,7 @@ local introAt, inBattle, after, done = nil, nil, nil, false
 local WHITE = os.getenv("WHITE") == "1"
 local EVO = os.getenv("EVO") == "1"
 local wonAt, evoSet = nil, false
+local firstEnd = nil
 local OUTCOME = 0x020006A0                 -- gBattleOutcome (intake/data/lazarus.symmatch.json; WHITE asserts it both ways)
 local weakened, faintAt, outcomeAfter, xSent, endedAt = false, nil, nil, false, nil
 local function cptr() return (H.varGet(VAR_HI) << 16) | H.varGet(VAR_LO) end
@@ -200,7 +201,12 @@ H.onFrame(function(f)
         elseif k == 40 then H.press(K.A, 4) elseif k == 80 then H.press(K.B, 4) end
     end
     if done or WHITE then return end
-    if (introAt and f == introAt + 3200) or f == 14000 then
+    -- Read the party 60 frames after the FIRST battle's copy is dropped: the run presses keep walking the player, and a second
+    -- wild battle (a rightly one-mon party) could be on screen at a fixed time (2026-12-26). Never dropped = the timeout, a FAIL.
+    if SOLO ~= 0 and not firstEnd and inBattle and inBattle.sent and inBattle.ptr ~= 0 and cptr() == 0 then
+        firstEnd = f; H.log("first battle over at f=" .. f)
+    end
+    if (firstEnd and f == firstEnd + 60) or (introAt and not firstEnd and f == introAt + 3200) or f == 14000 then
         done = true
         local p = party()
         after = {count = emu:read8(H.gPlayerPartyCount), s0 = p[1], s1 = p[2], ptr = (H.varGet(VAR_HI) << 16) | H.varGet(VAR_LO)}

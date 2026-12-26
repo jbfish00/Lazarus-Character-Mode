@@ -41,4 +41,5 @@ constants; `splice()` asserts each lands on 0xFF and overlaps nothing else.
 
 ## Player art (2026-12-25)
 
-`0x09800000`-`0x09A80000`: overworld player art (`lazarus_ow_player.py`). `0x09A80000`-`0x09D00000`: battle back sprites (`trainer_pics.py`). `0x09D00000`-`0x0A000000`: free.
+`0x09800000`-`0x09A80000`: overworld player art (`lazarus_ow_player.py`). `0x09A80000`-`0x09D00000`: battle back sprites, then the front picture table, ids and call-site list (`trainer_pics.py`). `0x09D00000`-`0x0A000000`: free.
+The front pictures themselves sit with the picker pictures (`cm_sprite_blobs.bin` at `0x09680000`).

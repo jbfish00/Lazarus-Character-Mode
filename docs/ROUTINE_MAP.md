@@ -592,6 +592,20 @@ Data `0x09A80000`-`0x09D00000` (code first, <= 0x400 B). Link battles, CM off an
 One word at `0x08E78B7C` looks like a pointer into row 21 but is compressed picture data.
 Evidence: verify (4 checks, `back_checks.py`), `back_pic_negative_test.py` 11/11, live `run_back_pic_test.sh` 8/8.
 
+**Front picture (2026-12-26): ✅ LIVE.** Same tool and C file, art `sprites/front/` (first choice of `emit_sprite_table.py`, so the picker,
+the card and the rest show one picture; a character the game draws itself is a pointer to the game's own picture: an "offset" >= 0x08000000).
+
+| what | address | notes |
+|---|---|---|
+| `gTrainerSprites` | `0x084818B4` | 134 rows of 32 B {u32 y offset; LZ picture ptr, u16 0x800, u16 tag; LZ palette ptr, u16 tag, u16 0; anims 0; mugshot x, y, rotation}; 14 readers + one of +4 + one of +12, all repointed to a copy with one more row per character. The total must stay <= 256: `CreateTrainerSprite` (`0x0812D9BC`) takes a u8 |
+| `GetPlayerTrainerPicIdByOutfitGenderType`, type 0 | `0x0818E7F8` | own picture only for return addresses `0x08155820` (Hall of Fame), `0x0806DEE8`, `0x0806EC70` (Battle Dome cards), `0x0823A42A`, `0x0823A4D8` (Continue screen, boy / girl), `0x0822A9F8` (trainer card, unless `gReceivedRemoteLinkPlayers` `0x0300261D`) |
+| `PlayerGenderToFrontTrainerPicId(gender)` | `0x081C8044` | -> `CM_FrontPicByGender`; own picture only for the two Pokédex size pages (`0x081B1008`, `0x081BC35C`); link and recorded opponents stay stock |
+| the Elite Four / Champion transition | `0x080B4CD0`, 32 bytes | reads `gOutfits` in place, no call; rewritten to call `CM_MugshotPic`, then r1 = 272 as before. Transition id 12 |
+| natives | rows 121, 122, 101, 102, 123, 124 | Ethan, Lyra, Calem, Serena, Elio, Selene |
+
+Stays stock on purpose: new-game intro `0x081720B0` / `0x081720EC`, link draw `0x080605A0`. Evidence: verify (5 checks, `front_checks.py`), `front_pic_negative_test.py` 15/15, live
+`run_front_pic_test.sh` 17/17 (real screens + every call site on the emulated CPU, no-hook controls).
+
 ## EXP rate (QoL, user 2026-10-29; built 2026-10-30): ✅ SHIPPED, LIVE
 
 START > "Exp. Rate" sets VAR 0x40E1 (0 = x1, 1 = x1.5, 2 = x2, 3 = x3, 4 = x0.5); Cmd_getexp scales each mon's award

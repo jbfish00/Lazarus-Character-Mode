@@ -1,5 +1,7 @@
 # SPRITE_COVERAGE — Lazarus Character Mode (Phase 3 survey)
 
+> **2026-12-26: front pictures.** All 116 offered characters have one Game Boy Color style picture, used by the picker, the trainer card, the Hall of Fame, the Elite Four intro, the Continue screen, the Battle Dome cards and the Pokédex size page. Sources: `sprites/front/manifest.json`, `CREDITS.md`.
+>
 > **2026-12-25: everything the player does.** All 116 offered characters have their own art, drawn in Lazarus's style, for walking, running, riding, surfing, diving, fishing, using a field move and decorating, and for the battle back sprite with its throw. Sources: `sprites/ow_player/`, `sprites/back/manifest.json`, `CREDITS.md`. Any line below that says a state "stays the normal player" is history.
 
 > **2026-12-23: superseded.** Every offered character now has a trainer picture and a walking sprite (`tools/character_mode/cm_sprite_manifest.json`, `sprites/ow_player/manifest.json`). The rest of this page is the early planning note.

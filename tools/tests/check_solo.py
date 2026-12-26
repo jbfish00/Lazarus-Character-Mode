@@ -24,7 +24,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import inject_character_mode as inj  # noqa: E402
 
 EXPECT = 14     # +1 Solo gifts (2026-12-08): the Daycare egg special + the 4 trade wrappers
-CONTROL_SHA1 = "eedc676d"          # 2026-12-25 player art: walking, ride, surf, dive, fishing... and battle back sprites: = dbd38837 (34ff7d9, 2026-12-23) but for that art, its hooks and table readers
+CONTROL_SHA1 = "1d73618a"          # 2026-12-26 front pictures: = eedc676d but for the picture tables' readers, the hooks, the picker pictures and the art region; before: 2026-12-25 player art: walking, ride, surf, dive, fishing... and battle back sprites: = dbd38837 (34ff7d9, 2026-12-23) but for that art, its hooks and table readers
 GBA = 0x08000000
 BUILD = ROOT / "build"
 FREERESET, CB2 = inj.SOLO_FREERESET, inj.SOLO_CB2_INITBATTLE

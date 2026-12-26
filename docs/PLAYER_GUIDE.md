@@ -109,6 +109,7 @@ that no Pokémon has to learn.
   roster Pokémon that can fight.
 - You look like your character in everything you do: walking, running, on both bikes, surfing, diving, fishing, using a field
   move, decorating, and in battle, where your character throws the ball.
+- Your trainer card, the Continue screen, the Hall of Fame and the start of an Elite Four or Champion battle show your character's picture.
 
 ## Getting the most out of it
 

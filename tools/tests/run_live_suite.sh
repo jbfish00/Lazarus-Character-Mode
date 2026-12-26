@@ -189,6 +189,13 @@ else
     echo "[FAIL] battle back sprite (see build/live_back_pic.log)"; grep -a '  FAIL' build/live_back_pic.log; fail=1
 fi
 
+# front picture (2026-12-26): trainer card, Hall of Fame, Elite Four transition, Continue screen, every call site, no-hook controls
+if bash tools/tests/run_front_pic_test.sh > build/live_front_pic.log 2>&1; then
+    echo "[PASS] front picture ($(grep -c '  PASS' build/live_front_pic.log) cases incl. negative controls)"
+else
+    echo "[FAIL] front picture (see build/live_front_pic.log)"; grep -a '  FAIL' build/live_front_pic.log; fail=1
+fi
+
 # QoL A3 (2026-10-28): a new game starts with battle animations off (cold boot, real intro); control = CM_NO_ANIMDEFAULT
 CM_NO_ANIMDEFAULT=1 python3 tools/inject_character_mode.py > build/anim_ctl_build.log 2>&1 \
     && python3 tools/inject_character_mode.py > build/anim_build.log 2>&1 || { echo "[FAIL] A3 builds"; fail=1; }

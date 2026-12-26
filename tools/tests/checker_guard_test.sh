@@ -105,12 +105,14 @@ negcase "ow-sprite negtest: control"          tools/tests/ow_sprite_negative_tes
 negcase "ow-sprite negtest: drift fails"      tools/tests/ow_sprite_negative_test.py                99999 1
 negcase "back-pic negtest: control"           tools/tests/back_pic_negative_test.py                 ""    0
 negcase "back-pic negtest: drift fails"       tools/tests/back_pic_negative_test.py                 99999 1
+negcase "front-pic negtest: control"          tools/tests/front_pic_negative_test.py                ""    0
+negcase "front-pic negtest: drift fails"      tools/tests/front_pic_negative_test.py                99999 1
 
 # ⚠️ This file printed "$pass/$pass PASS" -- a total computed from what it
 # actually ran, so deleting cases reported a smaller number, still green (the
 # rowe_parity.md §13.46 defect; Seaglass's copy was fixed the same way). Pinned
 # to a literal 2026-09-27, when the roster display's cases were added.
-EXPECT_GUARD_CASES=${CM_EXPECT_GUARD_CASES:-24}   # +2: back-pic negtest (2026-12-25); +2: ow-sprite negtest (2026-12-25); +2: link-sweep negtest (2026-09-30); +2: pc-guard negtest (2026-09-29)
+EXPECT_GUARD_CASES=${CM_EXPECT_GUARD_CASES:-26}   # +2: front-pic negtest (2026-12-26); +2: back-pic negtest (2026-12-25); +2: ow-sprite negtest (2026-12-25); +2: link-sweep negtest (2026-09-30); +2: pc-guard negtest (2026-09-29)
 if [ "$pass" != "$EXPECT_GUARD_CASES" ]; then
     echo "checker guard test: ran $pass passing cases, expected $EXPECT_GUARD_CASES --" \
          "a changed count is a regression until a human says otherwise"

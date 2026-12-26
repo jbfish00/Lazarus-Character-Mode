@@ -228,7 +228,7 @@ EGG_TAIL_ADDR = 0x09670000
 PC_TAIL_ADDR = 0x09671000
 PC_TAIL_SPACING = 0x20
 
-EXPECT_CHECKS = 230  # +4 battle back sprite (2026-12-25); +2 every player state (2026-12-25); +2 off-roster intro record (QoL B9, 2026-11-08); +1: section 20, the starter kit veneer (QoL C11/C16, 2026-11-07); +6: section 24, EXP rate (2026-10-29); +1: section 23, instant HP bar (2026-10-28); +1: section 23, battle animations off on new games (2026-10-28); +5: section 22, the overworld sprite (2026-10-22); +2: section 21, the native Exp. Share give + share test intact, CM off too (2026-10-21); +3: section 20, free tutors + egg relearner (2026-10-17); +1: section 19 off-roster refused (2026-10-09); +6: section 19, 100% roster catch (2026-10-09); +3: section 15, the roster header + hint (2026-10-02); +7: section 18, the link-trade sweep (2026-09-30); +9: section 17, the trampoline block + PC second guard (2026-09-29); +7: section 16, the build fingerprint; +1: section 13 reads the compiled guard (2026-09-28); +23: section 15, the roster display; +1 roster_display.c takes NUM_CHARACTERS (2026-09-27)
+EXPECT_CHECKS = 235  # +5 front picture (2026-12-26); +4 battle back sprite (2026-12-25); +2 every player state (2026-12-25); +2 off-roster intro record (QoL B9, 2026-11-08); +1: section 20, the starter kit veneer (QoL C11/C16, 2026-11-07); +6: section 24, EXP rate (2026-10-29); +1: section 23, instant HP bar (2026-10-28); +1: section 23, battle animations off on new games (2026-10-28); +5: section 22, the overworld sprite (2026-10-22); +2: section 21, the native Exp. Share give + share test intact, CM off too (2026-10-21); +3: section 20, free tutors + egg relearner (2026-10-17); +1: section 19 off-roster refused (2026-10-09); +6: section 19, 100% roster catch (2026-10-09); +3: section 15, the roster header + hint (2026-10-02); +7: section 18, the link-trade sweep (2026-09-30); +9: section 17, the trampoline block + PC second guard (2026-09-29); +7: section 16, the build fingerprint; +1: section 13 reads the compiled guard (2026-09-28); +23: section 15, the roster display; +1 roster_display.c takes NUM_CHARACTERS (2026-09-27)
                      # +10: the PC-exit sweep, 5 checks x 2 sites (2026-09-06)
 
 
@@ -413,8 +413,9 @@ def main():
     for _i in range(len(_spr_offs) // 8):
         _gof, _pof = struct.unpack_from("<II", _spr_offs, _i * 8)
         _spr_ptrs += (struct.pack("<II", 0, 0) if _gof == 0xFFFFFFFF else
-                      struct.pack("<II", CM_SPRITE_BLOBS_ADDR + _gof,
-                                        CM_SPRITE_BLOBS_ADDR + _pof))
+                      # from 0x08000000 up: a picture the game draws itself, referenced where it is (2026-12-26)
+                      struct.pack("<II", *(_v if _v >= 0x08000000 else CM_SPRITE_BLOBS_ADDR + _v for _v in (_gof, _pof))))
+
     # renderer blob length: scan forward from its base to the next 0xFF run
     _m = CM_MUGSHOT_ADDR - 0x08000000
     _mend = _m
@@ -1775,6 +1776,9 @@ def main():
     for _lab, _okk, _det in ow_states.check(orig, patched, owp, _chars, _sheets, _tab, ow_states.NATIVES):
         check(f"{_lab} {_det}", _okk)
     for _lab, _okk, _det in back_checks.check(orig, patched, _chars):
+        check(f"{_lab} {_det}", _okk)
+    import front_checks   # front picture (2026-12-26): trainer card, Hall of Fame, transition, picker
+    for _lab, _okk, _det in front_checks.check(orig, patched, _chars):
         check(f"{_lab} {_det}", _okk)
 
     print("== 23. new games start with battle animations off; instant HP bar (QoL A3, 2026-10-28) ==")

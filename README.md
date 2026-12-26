@@ -5,10 +5,11 @@
 
 - **[Player guide](docs/PLAYER_GUIDE.md)**: install or update, turn each feature on, and where to find everything in the game
 - **[Everything that changed](docs/changes/README.md)** from the original hack: [moves](docs/changes/MOVES.md) · [abilities](docs/changes/ABILITIES.md) · [Pokémon](docs/changes/POKEMON.md) · [evolutions](docs/changes/EVOLUTIONS.md) · [TMs, tutors and egg moves](docs/changes/TMS_AND_EGG_MOVES.md)
-- **Current release:** `lazarus_cm.bps`; the patched ROM's sha1 is `8f7c4216ed1e139e81214211d73282bb1ab117a6`. Build lines further down this page are a history of older releases.
+- **Current release:** `lazarus_cm.bps`; the patched ROM's sha1 is `19963d98110f2e35f71da3a625ba85c0d50d82e4`. Build lines further down this page are a history of older releases.
 
 <!-- player-docs:end -->
 
+- **2026-12-26, one look for every character:** the picture you see when you pick a character is now a Game Boy Color style drawing like Lazarus's own trainers, and the same picture appears on the trainer card, the Continue screen, the Hall of Fame and the Elite Four battle intro.
 - **2026-12-25, your character everywhere:** riding, surfing, diving, fishing, field moves, decorating and the battle back sprite now show your character too, all drawn in Lazarus's own style (artists in `CREDITS.md`).
 - **2026-12-23, new and better character art:** every character you can pick now has a trainer picture and a walking sprite, and the weaker ones were redrawn or replaced (artists in `CREDITS.md`).
 
@@ -139,6 +140,8 @@ While Character Mode is on:
   fishing, using a field move, decorating, and in battle, where you stand with your back to the camera and throw the
   ball. The art is drawn in Lazarus's style; Ethan, Lyra, Calem, Serena, Elio and Selene wear Lazarus's own
   Johto/Kalos/Alolan Fashion outfits. In a link battle you see your normal outfit's back sprite.
+- **Your picture**: the trainer card, the Continue screen, the Hall of Fame, the Elite Four battle intro, the Battle Dome
+  cards and the Pokédex size page show your character. A link partner's card shows the partner's normal outfit.
 
 ## Seeing your roster in-game
 
@@ -158,9 +161,6 @@ With Character Mode off, the desk works exactly as it always did.
 ## Known limitations
 
 - Sycamore keeps Caterpie as his starter: Gible's family is not in Lazarus.
-- A character
-  portrait is shown when you select one, for the 179 characters art is
-  staged for (98 of the 116 selectable).
 - Some characters' canon rosters include Pokemon that are not obtainable
   in Lazarus's curated dex; their rosters were validated against the
   official Encounters guide so every character has obtainable Pokemon,
