@@ -4,8 +4,9 @@
 Seaglass's design (../../Seaglass-Character-Mode docs/ROUTINE_MAP.md "Overworld
 sprite"), every address re-derived from THIS binary and asserted on the base ROM
 before anything is written (../game_plans/overworld_sprites.md, user 2026-10-21):
-with Character Mode on, the character's own sprite is used walking and running;
-bike, surf, fishing, field moves and underwater keep the stock player; no NPC or
+with Character Mode on, the character's own sprite is used walking, running and
+(since 2026-12-25) riding, surfing, underwater, fishing, watering, decorating and
+using field moves; no NPC or
 opponent sprite changes; with the mode off nothing changes.
 
 Lazarus differs from Seaglass in one way that matters: it has pokeemerald-
@@ -64,6 +65,13 @@ NPC_USED_ON_FOOT = (0x1D8,)                # Hylian Heroes (f): two map NPCs use
 PLAYER_ANIMS = 0x087B1338
 OAM_SUB = {(16, 32): (0x087B15D4, 0x087B1660), (32, 32): (0x087B15DC, 0x087B16B4)}
 TEMPLATE_ID = 0                            # University Green, male, on foot
+# every player state (2026-12-25): (name, template id = University Green's male one, where the outfit keeps its ids:
+# (byte offset, stride per gender)): avatarGfxIds[g][foot, ride, surf, underwater], animGfxIds[g][field move, fishing,
+# watering, decorating, Vs. Seeker (= field move)]
+STATES = (("foot", 0, (0x1C, 8)), ("ride", 63, (0x1E, 8)), ("surf", 2, (0x20, 8)), ("under", 111, (0x22, 8)),
+          ("field", 3, (0x2C, 10)), ("fish", 137, (0x2E, 10)), ("water", 191, (0x30, 10)), ("deco", 193, (0x32, 10)))
+STATE_FRAMES = dict(ride=27, surf=12, under=9, field=5, fish=12, water=9, deco=1)
+PAL_TAG_PLAYER, PAL_TAG_DIVE = 0x1100, 0x1115      # the underwater frames are drawn in the game's own dive palette
 PAL_TABLE = 0x087B6704
 PAL_TABLE_ENTRIES = 104
 PAL_TABLE_REFS = (0x08115BD4, 0x08116538, 0x08117240, 0x0811743C, 0x08117B2C,
@@ -81,7 +89,7 @@ FLAG_CHARACTER_MODE = 0x2B0
 VAR_CM_CHAR = 0x40E0
 OW_CODE_ADDR = 0x09800000                  # src/ow_sprite.c
 OW_CODE_MAX = 0x400
-OW_REGIONS = ((0x09800400, 0x09C00000),)
+OW_REGIONS = ((0x09800400, 0x09A80000),)     # the battle back sprites start at 0x09A80000 (trainer_pics.py)
 
 
 def R(a):
@@ -118,6 +126,13 @@ def on_foot_ids(rom):
     return tuple(sorted(i for _, _, i in outfit_on_foot(rom) if i not in NPC_USED_ON_FOOT))
 
 
+def state_ids(rom, st):
+    """[(outfit, gender, id)] of one state, every outfit x gender."""
+    off, step = next(w for n, _, w in STATES if n == st)
+    return [(k, g, struct.unpack_from("<H", rom, R(OUTFIT_TABLE) + OUTFIT_STRIDE * k + off + step * g)[0])
+            for k in range(OUTFIT_COUNT) for g in (0, 1)]
+
+
 def _text(rom, a, cm):
     o, s = R(a), ""
     while rom[o] != 0xFF and len(s) < 40:
@@ -151,6 +166,16 @@ def check_engine(rom):
     t = rom[R(info_ptr(rom, TEMPLATE_ID)):R(info_ptr(rom, TEMPLATE_ID)) + INFO_SIZE]
     assert struct.unpack_from("<Hhh", t, 6) == (512, 16, 32)
     assert struct.unpack_from("<III", t, 0x10) == OAM_SUB[(16, 32)] + (PLAYER_ANIMS,)
+    # the other states: 8 ids a gender, no id in two states or outfits (the Vs. Seeker one repeats the field move's);
+    # their templates are 32x32 (decorating 16x32) in the player's or the dive palette
+    allids = [i for st, _, _ in STATES for _, _, i in state_ids(rom, st)]
+    assert len(set(allids)) == len(allids) == 16 * OUTFIT_COUNT
+    for st, gid, _ in STATES[1:]:
+        assert gid in [i for _, _, i in state_ids(rom, st)], st
+        i = rom[R(info_ptr(rom, gid)):R(info_ptr(rom, gid)) + INFO_SIZE]
+        size = (16, 32) if st == "deco" else (32, 32)
+        assert struct.unpack_from("<Hhh", i, 6) == (size[0] * 16,) + size and struct.unpack_from("<H", i, 2)[0] == (
+            PAL_TAG_DIVE if st == "under" else PAL_TAG_PLAYER) and struct.unpack_from("<II", i, 0x10) == OAM_SUB[size], st
     # every on-foot info is a 16x32 player sprite on the player anims
     for _, _, gid in feet:
         i = rom[R(info_ptr(rom, gid)):R(info_ptr(rom, gid)) + INFO_SIZE]
@@ -181,8 +206,8 @@ class Allocator:
 def build(rom, characters):
     """Plan every write. Returns (writes, word_patches, info_table_addr, ids_addr,
     n_ids, info_ptrs, sources): writes [(file off, bytes)], word_patches
-    [(file off, old, new)], the u32[len(characters)] info-pointer table
-    (0 = keep the stock sprite), the u16 on-foot id list, and
+    [(file off, old, new)], the u32[len(STATES)][len(characters)] info-pointer
+    table (0 = keep the stock sprite), the {u16 graphics id, u16 state} list, and
     {name: "sheet" | "native"}."""
     check_engine(rom)
     have = sheets()
@@ -205,6 +230,14 @@ def build(rom, characters):
     pal_table_off = alloc.alloc(len(pal_table))
 
     frame_at, infos, sources = {}, {}, {}
+
+    def put_frame(fr):
+        """one copy of each distinct frame; returns its ROM address"""
+        if fr not in frame_at:
+            frame_at[fr] = alloc.alloc(len(fr))
+            writes.append((frame_at[fr], fr))
+        return ROM_BASE + frame_at[fr]
+
     for k, name in enumerate(sheet_names):
         e = have[name]
         w, h = e["width"], e["height"]
@@ -214,10 +247,7 @@ def build(rom, characters):
         images = bytearray()
         for f in range(18):
             fr = gfx[f * fb:(f + 1) * fb]
-            if fr not in frame_at:
-                frame_at[fr] = alloc.alloc(fb)
-                writes.append((frame_at[fr], fr))
-            images += struct.pack("<IHH", ROM_BASE + frame_at[fr], fb, 0)
+            images += struct.pack("<IHH", put_frame(fr), fb, 0)
         pal = (SHEETS / f"{e['stem']}.gbapal").read_bytes()
         assert len(pal) == 32, name
         pal_off = alloc.alloc(32)
@@ -228,12 +258,34 @@ def build(rom, characters):
         writes.append((images_off, bytes(images)))
         info = bytearray(tmpl)
         oam, sub = OAM_SUB[(w, h)]
-        struct.pack_into("<HHHhh", info, 2, tag, tag, fb, w, h)
+        # size = the video memory the engine reserves at spawn: always 512, like the stock 16x32 player, or a 32x32 ride /
+        # surf frame drawn later overwrites its neighbours (bug found 2026-12-25: 16-wide characters had 256)
+        struct.pack_into("<HHHhh", info, 2, tag, tag, 512, w, h)
         struct.pack_into("<II", info, 0x10, oam, sub)
         struct.pack_into("<I", info, 0x1C, ROM_BASE + images_off)
         info_off = alloc.alloc(INFO_SIZE)
         writes.append((info_off, bytes(info)))
-        infos[name], sources[name] = ROM_BASE + info_off, "sheet"
+        infos["foot", name], sources[name] = ROM_BASE + info_off, "sheet"
+        acts = e.get("actions", {})
+        raw = (SHEETS / f"{e['stem']}_act.4bpp").read_bytes() if acts else b""
+        for st, gid, _ in STATES[1:]:
+            if st not in acts:
+                continue
+            a, n = acts[st]
+            assert n == STATE_FRAMES[st] and len(raw) >= (a + n) * 512, (name, st, n)
+            images = b"".join(struct.pack("<IHH", put_frame(raw[(a + f) * 512:(a + f + 1) * 512]), 512, 0) for f in range(n))
+            images_off = alloc.alloc(len(images))
+            writes.append((images_off, images))
+            info = bytearray(rom[R(info_ptr(rom, gid)):R(info_ptr(rom, gid)) + INFO_SIZE])
+            old_refl = struct.unpack_from("<H", info, 4)[0]
+            if st != "under":           # dive frames keep the game's dive palette
+                struct.pack_into("<HH", info, 2, tag, PAL_TAG_NONE if old_refl == PAL_TAG_NONE else tag)
+            struct.pack_into("<Hhh", info, 6, 512, 32, 32)
+            struct.pack_into("<II", info, 0x10, *OAM_SUB[(32, 32)])
+            struct.pack_into("<I", info, 0x1C, ROM_BASE + images_off)
+            info_off = alloc.alloc(INFO_SIZE)
+            writes.append((info_off, bytes(info)))
+            infos[st, name] = ROM_BASE + info_off
     struct.pack_into("<IHH", pal_table, (len(pals) - 1 + len(sheet_names)) * 8,
                      pals[-1][0], PAL_TAG_NONE, 0)
     writes.append((pal_table_off, bytes(pal_table)))
@@ -242,13 +294,15 @@ def build(rom, characters):
 
     for c, name in zip(characters, names):
         if name in NATIVE and not c.get("hidden"):
-            infos[name], sources[name] = info_ptr(rom, feet[NATIVE[name]]), "native"
-    ptrs = [0 if c.get("hidden") else infos.get(n, 0) for c, n in zip(characters, names)]
+            sources[name] = "native"
+            for st, _, _ in STATES:
+                infos[st, name] = info_ptr(rom, next(i for k, g, i in state_ids(rom, st) if (k, g) == NATIVE[name]))
+    ptrs = [0 if c.get("hidden") else infos.get((st, n), 0) for st, _, _ in STATES for c, n in zip(characters, names)]
     table = struct.pack(f"<{len(ptrs)}I", *ptrs)
     table_off = alloc.alloc(len(table))
     writes.append((table_off, table))
-    ids = on_foot_ids(rom)
-    ids_blob = struct.pack(f"<{len(ids)}H", *ids)
+    ids = [(i, k) for k, (st, _, _) in enumerate(STATES) for _, _, i in state_ids(rom, st) if i not in NPC_USED_ON_FOOT]
+    ids_blob = b"".join(struct.pack("<HH", i, k) for i, k in ids) + b"\xFF" * 4
     ids_off = alloc.alloc(len(ids_blob))
     writes.append((ids_off, ids_blob))
     return writes, patches, ROM_BASE + table_off, ROM_BASE + ids_off, len(ids), ptrs, sources
@@ -261,5 +315,5 @@ if __name__ == "__main__":
     offered = sum(1 for c in chars if not c.get("hidden"))
     print(f"{sum(1 for v in sources.values() if v == 'sheet')} sheets, "
           f"{sum(1 for v in sources.values() if v == 'native')} native "
-          f"({sum(1 for p in ptrs if p)}/{offered} offered); {nids} on-foot ids; "
+          f"({sum(1 for p in ptrs if p)}/{offered} offered); {nids} player ids; "
           f"{sum(len(b) for _, b in writes):,} B in {len(writes)} writes; table @ {table:#x}")

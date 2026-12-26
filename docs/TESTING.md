@@ -22,7 +22,8 @@ Live layers added since the 2026-09-04 block (all in `run_live_suite.sh`, each w
 | 100% catch | `cm_sure_catch_test.lua` | on-roster caught 3/3, off-roster dodged, CM off misses, no-hook control |
 | relearner, any level + egg moves | `cm_relearn_test.lua` | 24 / 0 / 24 / 16 moves on the test ROMs |
 | Exp. Share, CM off | `cm_exp_share_give_test.lua`, `cm_exp_share_test.lua` | the Rotom Phone give sets 0x495; a bench mon gains EXP only with it |
-| overworld sprite | `run_ow_sprite_test.sh` | 5 characters + a no-hook control |
+| overworld sprite | `run_ow_sprite_test.sh` | 10 cases: walking and running, every other player state (ride, surf, dive, fish, field move, decorating) against the source art, CM off, + two no-hook controls |
+| battle back sprite | `run_back_pic_test.sh` | 8 cases: three drawn characters, one native, CM off, the Safari Zone's draw, + two no-hook controls |
 | battle animations off | `cm_anim_default_test.lua` | the real intro stores 1; the `CM_NO_ANIMDEFAULT` control stores 0 |
 | instant HP bar | `cm_instant_hp_test.lua` | <= 4 bar frames an update; the `CM_NO_INSTANTHP` control animates |
 | EXP rate | `cm_exp_rate_test.lua` | Exp. Share battle, CM off: x1 35/18, x1.5 52/27, x2 70/36, x3 105/54, x0.5 17/9; `CM_NO_EXPRATE` fails x2, and its shim fails verify's compiled-code check |

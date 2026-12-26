@@ -1124,7 +1124,7 @@ def main():
     subprocess.run(["arm-none-eabi-gcc", "-c", "-mthumb", "-mcpu=arm7tdmi",
                     "-O2", "-ffreestanding", "-fno-builtin", "-Wall", "-Wextra",
                     f"-DOW_INFO_TABLE={ow_table:#x}",
-                    f"-DOW_IDS={ow_ids:#x}", f"-DNUM_OW_IDS={ow_nids}",
+                    f"-DOW_IDS={ow_ids:#x}",
                     f"-DNUM_CHARACTERS={NUM_CHARACTERS}",
                     f"-DGET_INFO_RESUME={(owp.GET_INFO + 8) | 1:#x}",
                     f"-DSWEEP_PARTY={hook_sweep:#x}",
@@ -1151,7 +1151,7 @@ def main():
     print(f"overworld sprite: {len(ow_code)} B code @ {owp.OW_CODE_ADDR:#x}; "
           f"{sum(1 for v in ow_sources.values() if v == 'sheet')} sheets + "
           f"{sum(1 for v in ow_sources.values() if v == 'native')} native = "
-          f"{sum(1 for p in ow_ptrs if p)}/{_ow_off} offered, {ow_nids} on-foot ids, "
+          f"{sum(1 for p in ow_ptrs if p)} infos for {_ow_off} offered, {ow_nids} player ids, "
           f"{sum(len(b) for _, b in ow_writes):,} B data; info table @ {ow_table:#x}")
 
     # --- 2. confirm script ---
@@ -1596,6 +1596,10 @@ def main():
     data[_gi:_gi + 8] = struct.pack("<HHI", 0x4B00, 0x4718, hook_ow_info)
     print(f"overworld sprite: GetObjectEventGraphicsInfo @ {owp.GET_INFO:#x} -> "
           f"{hook_ow_info:#x}; {len(ow_patches)} palette-table literals repointed")
+
+    # --- 4c2. battle back sprite (2026-12-25): tables, art, hook ---
+    import trainer_pics
+    print("battle back sprite:", trainer_pics.install(data, ROM_IN.read_bytes(), chars, BUILD))
 
     # --- 4d. Solo Mode (2026-12-05), after every hook it retargets is written ---
     solo_mode(data, syms, splice, cm, sites,

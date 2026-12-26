@@ -7,12 +7,13 @@
  *
  *   CM_GetObjectEventGraphicsInfo  GetObjectEventGraphicsInfo (0x081183B8)
  *       jumps here from an 8-byte entry trampoline. For one of the player's
- *       on-foot ids (OW_IDS: every outfit x gender, see the builder) with
+ *       ids (OW_IDS: every outfit x gender x state, see the builder) with
  *       Character Mode on and a sprite for the character, it returns that
- *       character's graphics info. Everything else goes to
+ *       character's graphics info for that state. Everything else goes to
  *       CM_OrigGetObjectEventGraphicsInfo, which replays the 8 overwritten bytes
- *       and resumes the original at +8. Bike, surf, field move, fishing and
- *       underwater use other ids, so they stay stock.
+ *       and resumes the original at +8. Since 2026-12-25 the ride, surf,
+ *       underwater, field move, fishing, watering and decorating ids are in the
+ *       list too; before, those states stayed stock.
  *   CM_RefreshPlayerAvatar  ObjectEventSetGraphicsId(player, its current id),
  *       the game's own sprite swap, so the new look shows at once.
  *   CM_SweepThenRefresh  the activation script's callnative: the party sweep it
@@ -26,8 +27,8 @@ typedef unsigned short u16;
 typedef unsigned int u32;
 
 #if !defined(OW_INFO_TABLE) || !defined(NUM_CHARACTERS) || !defined(GET_INFO_RESUME) \
-    || !defined(SWEEP_PARTY) || !defined(OW_IDS) || !defined(NUM_OW_IDS)
-#error "the injector passes OW_INFO_TABLE, OW_IDS, NUM_OW_IDS, NUM_CHARACTERS, GET_INFO_RESUME and SWEEP_PARTY"
+    || !defined(SWEEP_PARTY) || !defined(OW_IDS)
+#error "the injector passes OW_INFO_TABLE, OW_IDS, NUM_CHARACTERS, GET_INFO_RESUME and SWEEP_PARTY"
 #endif
 
 #define FLAG_CHARACTER_MODE 0x2B0
@@ -43,28 +44,30 @@ typedef unsigned int u32;
 #define OBJ_ACTIVE    (1u << 0)
 #define OBJ_IS_PLAYER (1u << 16)                                    /* in the u32 flags word at +0 */
 
+/* The player's graphics ids, by state (2026-12-25): OW_IDS = {u16 graphics id, u16 state} pairs, 0xFFFF ends it; state 0 =
+ * on foot, then the builder's STATES order (bike / ride, surf, underwater, field move, fishing, watering, ...).
+ * OW_INFO_TABLE[state][character - 1] = that character's graphics info, 0 = the stock player's. */
 #define OW_INFOS ((const void *const *) OW_INFO_TABLE)
-#define ON_FOOT  ((const u16 *) OW_IDS)
+#define IDS      ((const u16 *) OW_IDS)
 
 const void *CM_OrigGetObjectEventGraphicsInfo(u16 graphicsId);
 
-static int isOnFoot(u16 graphicsId)
-{
-    u32 i;
-
-    for (i = 0; i < NUM_OW_IDS; i++)
-        if (ON_FOOT[i] == graphicsId)
-            return 1;
-    return 0;
-}
-
 const void *CM_GetObjectEventGraphicsInfo(u16 graphicsId)
 {
-    if (isOnFoot(graphicsId) && FlagGet(FLAG_CHARACTER_MODE))
+    const u16 *p;
+
+    for (p = IDS; p[0] != 0xFFFF; p += 2)
     {
-        u16 id = *GetVarPointer(VAR_CM_CHAR);
-        if (id != 0 && id <= NUM_CHARACTERS && OW_INFOS[id - 1] != 0)
-            return OW_INFOS[id - 1];
+        if (p[0] != graphicsId)
+            continue;
+        if (FlagGet(FLAG_CHARACTER_MODE))
+        {
+            u16 id = *GetVarPointer(VAR_CM_CHAR);
+            const void *info;
+            if (id != 0 && id <= NUM_CHARACTERS && (info = OW_INFOS[p[1] * NUM_CHARACTERS + id - 1]) != 0)
+                return info;
+        }
+        break;
     }
     return CM_OrigGetObjectEventGraphicsInfo(graphicsId);
 }

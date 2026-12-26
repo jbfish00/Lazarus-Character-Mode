@@ -228,7 +228,7 @@ EGG_TAIL_ADDR = 0x09670000
 PC_TAIL_ADDR = 0x09671000
 PC_TAIL_SPACING = 0x20
 
-EXPECT_CHECKS = 224  # +2 off-roster intro record (QoL B9, 2026-11-08); +1: section 20, the starter kit veneer (QoL C11/C16, 2026-11-07); +6: section 24, EXP rate (2026-10-29); +1: section 23, instant HP bar (2026-10-28); +1: section 23, battle animations off on new games (2026-10-28); +5: section 22, the overworld sprite (2026-10-22); +2: section 21, the native Exp. Share give + share test intact, CM off too (2026-10-21); +3: section 20, free tutors + egg relearner (2026-10-17); +1: section 19 off-roster refused (2026-10-09); +6: section 19, 100% roster catch (2026-10-09); +3: section 15, the roster header + hint (2026-10-02); +7: section 18, the link-trade sweep (2026-09-30); +9: section 17, the trampoline block + PC second guard (2026-09-29); +7: section 16, the build fingerprint; +1: section 13 reads the compiled guard (2026-09-28); +23: section 15, the roster display; +1 roster_display.c takes NUM_CHARACTERS (2026-09-27)
+EXPECT_CHECKS = 230  # +4 battle back sprite (2026-12-25); +2 every player state (2026-12-25); +2 off-roster intro record (QoL B9, 2026-11-08); +1: section 20, the starter kit veneer (QoL C11/C16, 2026-11-07); +6: section 24, EXP rate (2026-10-29); +1: section 23, instant HP bar (2026-10-28); +1: section 23, battle animations off on new games (2026-10-28); +5: section 22, the overworld sprite (2026-10-22); +2: section 21, the native Exp. Share give + share test intact, CM off too (2026-10-21); +3: section 20, free tutors + egg relearner (2026-10-17); +1: section 19 off-roster refused (2026-10-09); +6: section 19, 100% roster catch (2026-10-09); +3: section 15, the roster header + hint (2026-10-02); +7: section 18, the link-trade sweep (2026-09-30); +9: section 17, the trampoline block + PC second guard (2026-09-29); +7: section 16, the build fingerprint; +1: section 13 reads the compiled guard (2026-09-28); +23: section 15, the roster display; +1 roster_display.c takes NUM_CHARACTERS (2026-09-27)
                      # +10: the PC-exit sweep, 5 checks x 2 sites (2026-09-06)
 
 
@@ -432,6 +432,8 @@ def main():
         _send += 32
 
     _OW = owp.build(bytes(orig), json.loads(owp.CHAR_MANIFEST.read_text())["characters"])
+    import back_checks   # battle back sprite (2026-12-25): tables, art, code, readers, hook
+    _BACK = back_checks.windows(orig, json.loads(owp.CHAR_MANIFEST.read_text())["characters"], ROOT / "build")
     # move best-version (2026-11-23): the exact bytes of each applied move_changes.json row (literal geometry, not the
     # injector's) + the new effect-array block after the free-tutor text; tools/tests/check_move_best.py checks values
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -511,6 +513,7 @@ def main():
          + len((ROOT / "build" / "ow_sprite.bin").read_bytes())),
         *[(o, o + len(b)) for o, b in _OW[0]],
         *[(o, o + 4) for o, _old, _new in _OW[1]],
+        *[(o, o + n) for o, n in _BACK],
         (owp.R(owp.GET_INFO), owp.R(owp.GET_INFO) + 8),
         (0x189612, 0x189616),   # QoL A3 (2026-10-28): SetDefaultOptions' two shifts (section 23 pins the bytes)
         (0x7D5E8, 0x7D5EE), (0x7D9BA, 0x7D9BE),   # QoL A3 instant HP bar: toAdd 255 + branch; the fixed-point step (2026-11-14) (section 23)
@@ -523,13 +526,17 @@ def main():
         (START_BUILD_TAIL - 0x08000000, START_BUILD_TAIL - 0x08000000 + 28),
         (START_INPUT_SITE - 0x08000000, START_INPUT_SITE - 0x08000000 + 56),
     ]
+    _in = bytearray(len(orig))             # 1 = inside an intended region (a map: there are thousands of regions)
+    for a, b in intended:
+        _in[a:b] = b"\x01" * (b - a)
+    assert len(_in) == len(orig)
     stray = []
     CHUNK = 4096
     for base in range(0, len(orig), CHUNK):
         if orig[base:base + CHUNK] == patched[base:base + CHUNK]:
             continue
         for k in range(base, min(base + CHUNK, len(orig))):
-            if orig[k] != patched[k] and not any(a <= k < b for a, b in intended):
+            if orig[k] != patched[k] and not _in[k]:
                 stray.append(k)
                 if len(stray) > 5:
                     break
@@ -1754,7 +1761,7 @@ def main():
         pal = (owp.SHEETS / f"{e['stem']}.gbapal").read_bytes()
         tag, refl, size, w, h = struct.unpack_from("<HHHhh", patched, _R(p) + 2)
         oam, sub, anims, imgs = struct.unpack_from("<IIII", patched, _R(p) + 0x10)
-        good = ((w, h, size) == (e["width"], e["height"], fb) and anims == owp.PLAYER_ANIMS
+        good = ((w, h, size) == (e["width"], e["height"], 512) and anims == owp.PLAYER_ANIMS
                 and (oam, sub) == owp.OAM_SUB[(w, h)] and tag in _pals
                 and bytes(patched[_R(_pals[tag]):_R(_pals[tag]) + 32]) == pal)
         for f in range(18):
@@ -1764,6 +1771,11 @@ def main():
             _bad.append(c["character"])
     check(f"built: every sheet character's info, 18 frames and palette equal the source sheet (bad: {_bad[:5]})",
           not _bad and sum(1 for k in _want if k == "sheet") > 0)
+    import ow_states
+    for _lab, _okk, _det in ow_states.check(orig, patched, owp, _chars, _sheets, _tab, ow_states.NATIVES):
+        check(f"{_lab} {_det}", _okk)
+    for _lab, _okk, _det in back_checks.check(orig, patched, _chars):
+        check(f"{_lab} {_det}", _okk)
 
     print("== 23. new games start with battle animations off; instant HP bar (QoL A3, 2026-10-28) ==")
     _a3 = 0x189604

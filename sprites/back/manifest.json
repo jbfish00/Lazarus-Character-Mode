@@ -1,0 +1,734 @@
+{
+ "Red": {
+  "stem": "red",
+  "origin": "Platinum Character Mode",
+  "source": "see that repo's CREDITS.md",
+  "artist": "Game Freak / Nintendo / Creatures (GBA back sprites, via the R.O.W.E. Character Mode set)"
+ },
+ "Leaf": {
+  "stem": "leaf",
+  "origin": "Platinum Character Mode",
+  "source": "see that repo's CREDITS.md",
+  "artist": "Game Freak / Nintendo / Creatures (GBA back sprites, via the R.O.W.E. Character Mode set)"
+ },
+ "Blue": {
+  "stem": "blue",
+  "origin": "Platinum Character Mode",
+  "source": "see that repo's CREDITS.md",
+  "artist": "the R.O.W.E. Character Mode set (https://github.com/jbfish00/ROWE-Character-Mode, donors in its CREDITS_CHARACTER_MODE.md)"
+ },
+ "Lance": {
+  "stem": "lance",
+  "origin": "Platinum Character Mode",
+  "source": "see that repo's CREDITS.md",
+  "artist": "Game Freak (HeartGold / SoulSilver), ripped by MufasaKong for The Spriters Resource (\"No credits needed.\")"
+ },
+ "Koga": {
+  "stem": "koga",
+  "origin": "Platinum Character Mode",
+  "source": "see that repo's CREDITS.md",
+  "artist": "mid117 (https://www.deviantart.com/mid117, \"Give Credit If Used.\")"
+ },
+ "Brock": {
+  "stem": "brock",
+  "origin": "Platinum Character Mode",
+  "source": "see that repo's CREDITS.md",
+  "artist": "mid117 (https://www.deviantart.com/mid117, \"Give Credit If Used.\")"
+ },
+ "Misty": {
+  "stem": "misty",
+  "origin": "Platinum Character Mode",
+  "source": "see that repo's CREDITS.md",
+  "artist": "mid117 (https://www.deviantart.com/mid117, \"Give Credit If Used.\")"
+ },
+ "Lt. Surge": {
+  "stem": "lt_surge",
+  "origin": "Platinum Character Mode",
+  "source": "see that repo's CREDITS.md",
+  "artist": "mid117 (https://www.deviantart.com/mid117, \"Give Credit If Used.\")"
+ },
+ "Erika": {
+  "stem": "erika",
+  "origin": "Platinum Character Mode",
+  "source": "see that repo's CREDITS.md",
+  "artist": "mid117 (https://www.deviantart.com/mid117, \"Give Credit If Used.\")"
+ },
+ "Sabrina": {
+  "stem": "sabrina",
+  "origin": "Platinum Character Mode",
+  "source": "see that repo's CREDITS.md",
+  "artist": "mid117 (https://www.deviantart.com/mid117, \"Give Credit If Used.\")"
+ },
+ "Blaine": {
+  "stem": "blaine",
+  "origin": "Platinum Character Mode",
+  "source": "see that repo's CREDITS.md",
+  "artist": "mid117 (https://www.deviantart.com/mid117, \"Give Credit If Used.\")"
+ },
+ "Giovanni": {
+  "stem": "giovanni",
+  "origin": "Platinum Character Mode",
+  "artist": "made by us; throw body: Game Freak (Platinum)",
+  "source": "Platinum trainer_riley/back.png",
+  "base": "Platinum trainer_riley/back.png"
+ },
+ "Ash": {
+  "stem": "ash",
+  "origin": "Platinum Character Mode",
+  "source": "see that repo's CREDITS.md",
+  "artist": "robloxmaster376 (https://www.deviantart.com/robloxmaster376/art/857571918, \"No credit needed\")"
+ },
+ "Gary": {
+  "stem": "gary",
+  "origin": "Platinum Character Mode",
+  "source": "see that repo's CREDITS.md",
+  "artist": "RadicalRaptr (https://www.deviantart.com/radicalraptr/art/355210125, no terms stated)"
+ },
+ "Ritchie": {
+  "stem": "ritchie",
+  "origin": "Platinum Character Mode",
+  "artist": "made by us (hand-drawn head, hair, clothes) on the base named",
+  "source": "Buck's Pokemon Platinum battle back (Nintendo / Game Freak); face from Marley's Platinum back",
+  "base": "Buck's Pokemon Platinum battle back (Nintendo / Game Freak); face from Marley's Platinum back"
+ },
+ "Jessie": {
+  "stem": "jessie",
+  "origin": "Platinum Character Mode",
+  "artist": "made by us; throw body: mid117, https://www.deviantart.com/mid117 (837695442), \"Give Credit If Used.\"",
+  "source": "mid117 Gen 4 Misty back",
+  "base": "mid117 Gen 4 Misty back"
+ },
+ "James": {
+  "stem": "james",
+  "origin": "Platinum Character Mode",
+  "artist": "made by us; throw body: Game Freak (Platinum)",
+  "source": "Platinum trainer_riley/back.png",
+  "base": "Platinum trainer_riley/back.png"
+ },
+ "Ethan": {
+  "native": 28
+ },
+ "Kris": {
+  "stem": "kris",
+  "origin": "Platinum Character Mode",
+  "source": "see that repo's CREDITS.md",
+  "artist": "the R.O.W.E. Character Mode set (https://github.com/jbfish00/ROWE-Character-Mode, donors in its CREDITS_CHARACTER_MODE.md)"
+ },
+ "Lyra": {
+  "native": 29
+ },
+ "Karen": {
+  "stem": "karen",
+  "origin": "Platinum Character Mode",
+  "source": "see that repo's CREDITS.md",
+  "artist": "mid117 (https://www.deviantart.com/mid117, \"Give Credit If Used.\")"
+ },
+ "Janine": {
+  "stem": "janine",
+  "origin": "Platinum Character Mode",
+  "source": "see that repo's CREDITS.md",
+  "artist": "mid117 (https://www.deviantart.com/mid117, \"Give Credit If Used.\")"
+ },
+ "Falkner": {
+  "stem": "falkner",
+  "origin": "Platinum Character Mode",
+  "source": "see that repo's CREDITS.md",
+  "artist": "mid117 (https://www.deviantart.com/mid117, \"Give Credit If Used.\")"
+ },
+ "Bugsy": {
+  "stem": "bugsy",
+  "origin": "Platinum Character Mode",
+  "artist": "mid117 (https://www.deviantart.com/mid117, \"Give Credit If Used.\")",
+  "source": "same pinned donor as the current back.png (web_backs.py)"
+ },
+ "Morty": {
+  "stem": "morty",
+  "origin": "Platinum Character Mode",
+  "source": "see that repo's CREDITS.md",
+  "artist": "mid117 (https://www.deviantart.com/mid117, \"Give Credit If Used.\")"
+ },
+ "Chuck": {
+  "stem": "chuck",
+  "origin": "Platinum Character Mode",
+  "source": "see that repo's CREDITS.md",
+  "artist": "mid117 (https://www.deviantart.com/mid117, \"Give Credit If Used.\")"
+ },
+ "Jasmine": {
+  "stem": "jasmine",
+  "origin": "Platinum Character Mode",
+  "source": "see that repo's CREDITS.md",
+  "artist": "mid117 (https://www.deviantart.com/mid117, \"Give Credit If Used.\")"
+ },
+ "Pryce": {
+  "stem": "pryce",
+  "origin": "Platinum Character Mode",
+  "artist": "mid117 (https://www.deviantart.com/mid117, \"Give Credit If Used.\")",
+  "source": "same pinned donor as the current back.png (web_backs.py)"
+ },
+ "Silver": {
+  "stem": "silver",
+  "origin": "Platinum Character Mode",
+  "source": "see that repo's CREDITS.md",
+  "artist": "Game Freak (HeartGold / SoulSilver), ripped by MufasaKong for The Spriters Resource (\"No credits needed.\")"
+ },
+ "Brendan": {
+  "stem": "brendan",
+  "origin": "Platinum Character Mode",
+  "source": "see that repo's CREDITS.md",
+  "artist": "Game Freak / Nintendo / Creatures (GBA back sprites, via the R.O.W.E. Character Mode set)"
+ },
+ "May": {
+  "stem": "may",
+  "origin": "Platinum Character Mode",
+  "source": "see that repo's CREDITS.md",
+  "artist": "Game Freak / Nintendo / Creatures (GBA back sprites, via the R.O.W.E. Character Mode set)"
+ },
+ "Steven": {
+  "stem": "steven",
+  "origin": "Platinum Character Mode",
+  "source": "see that repo's CREDITS.md",
+  "artist": "Game Freak / Nintendo / Creatures (GBA back sprites, via the R.O.W.E. Character Mode set)"
+ },
+ "Wallace": {
+  "stem": "wallace",
+  "origin": "Platinum Character Mode",
+  "artist": "made by us (hand-drawn head, hair, clothes) on the base named",
+  "source": "Lance's back by mid117 (body, face and pointing motion)",
+  "base": "Lance's back by mid117 (body, face and pointing motion)"
+ },
+ "Roxanne": {
+  "stem": "roxanne",
+  "origin": "Platinum Character Mode",
+  "artist": "made by us (hand-drawn head, hair, clothes) on the base named",
+  "source": "Buck's Pokemon Platinum battle back (Nintendo / Game Freak); face from Marley's Platinum back",
+  "base": "Buck's Pokemon Platinum battle back (Nintendo / Game Freak); face from Marley's Platinum back"
+ },
+ "Flannery": {
+  "stem": "flannery",
+  "origin": "Platinum Character Mode",
+  "artist": "made for this project (Claude), on an authentic Gen 4 throw body",
+  "source": "body character_mode_whitney/back.png; face profile trainer_marley (vanilla)",
+  "base": "body character_mode_whitney/back.png; face profile trainer_marley (vanilla)"
+ },
+ "Winona": {
+  "stem": "winona",
+  "origin": "Platinum Character Mode",
+  "artist": "made by us (hand-drawn head, hair, clothes) on the base named",
+  "source": "Misty's back by mid117; face from Cheryl's Platinum back",
+  "base": "Misty's back by mid117; face from Cheryl's Platinum back"
+ },
+ "Tate": {
+  "stem": "tate",
+  "origin": "Platinum Character Mode",
+  "artist": "made by us (hand-drawn head, hair, clothes) on the base named",
+  "source": "Buck's Pokemon Platinum battle back (Nintendo / Game Freak); face from Marley's Platinum back",
+  "base": "Buck's Pokemon Platinum battle back (Nintendo / Game Freak); face from Marley's Platinum back"
+ },
+ "Liza": {
+  "stem": "liza",
+  "origin": "Platinum Character Mode",
+  "artist": "made by us; throw body: Game Freak (Platinum)",
+  "source": "Platinum trainer_buck/back.png",
+  "base": "Platinum trainer_buck/back.png"
+ },
+ "Juan": {
+  "stem": "juan",
+  "origin": "Platinum Character Mode",
+  "artist": "made by us; throw body: Game Freak (Platinum)",
+  "source": "Platinum trainer_riley/back.png",
+  "base": "Platinum trainer_riley/back.png"
+ },
+ "Maxie": {
+  "stem": "maxie",
+  "origin": "Platinum Character Mode",
+  "artist": "made by us; throw body: Game Freak (Platinum)",
+  "source": "Platinum trainer_riley/back.png",
+  "base": "Platinum trainer_riley/back.png"
+ },
+ "Archie": {
+  "stem": "archie",
+  "origin": "Platinum Character Mode",
+  "artist": "made for this project (Claude), on an authentic Gen 4 throw body",
+  "source": "body trainer_riley/back.png; face profile character_mode_brock (mid117), eye redrawn",
+  "base": "body trainer_riley/back.png; face profile character_mode_brock (mid117), eye redrawn"
+ },
+ "Lucas": {
+  "stem": "lucas",
+  "origin": "official",
+  "artist": "Game Freak / Nintendo / Creatures",
+  "source": "Pokemon Platinum, player_male back sprite (pret/pokeplatinum)"
+ },
+ "Dawn": {
+  "stem": "dawn",
+  "origin": "official",
+  "artist": "Game Freak / Nintendo / Creatures",
+  "source": "Pokemon Platinum, player_female back sprite (pret/pokeplatinum)"
+ },
+ "Cynthia": {
+  "stem": "cynthia",
+  "origin": "Platinum Character Mode",
+  "source": "see that repo's CREDITS.md",
+  "artist": "mid117 (https://www.deviantart.com/mid117, \"Give Credit If Used.\")"
+ },
+ "Aaron": {
+  "stem": "aaron",
+  "origin": "Platinum Character Mode",
+  "artist": "made for this project (Claude), on an authentic Gen 4 throw body",
+  "source": "body trainer_buck/back.png; face profile trainer_buck (vanilla)",
+  "base": "body trainer_buck/back.png; face profile trainer_buck (vanilla)"
+ },
+ "Bertha": {
+  "stem": "bertha",
+  "origin": "Platinum Character Mode",
+  "artist": "made for this project (Claude), on an authentic Gen 4 throw body",
+  "source": "body character_mode_misty/back.png; face profile trainer_cheryl (vanilla)",
+  "base": "body character_mode_misty/back.png; face profile trainer_cheryl (vanilla)"
+ },
+ "Flint": {
+  "stem": "flint",
+  "origin": "Platinum Character Mode",
+  "artist": "made for this project (Claude), on an authentic Gen 4 throw body",
+  "source": "body character_mode_brock/back.png; face profile character_mode_brock (mid117), eye redrawn",
+  "base": "body character_mode_brock/back.png; face profile character_mode_brock (mid117), eye redrawn"
+ },
+ "Lucian": {
+  "stem": "lucian",
+  "origin": "Platinum Character Mode",
+  "artist": "made by us; throw body: Game Freak (Platinum)",
+  "source": "Platinum trainer_riley/back.png",
+  "base": "Platinum trainer_riley/back.png"
+ },
+ "Roark": {
+  "stem": "roark",
+  "origin": "Platinum Character Mode",
+  "artist": "made by us (hand-drawn head, hair, clothes) on the base named",
+  "source": "Buck's Pokemon Platinum battle back (Nintendo / Game Freak); face from Marley's Platinum back",
+  "base": "Buck's Pokemon Platinum battle back (Nintendo / Game Freak); face from Marley's Platinum back"
+ },
+ "Gardenia": {
+  "stem": "gardenia",
+  "origin": "Platinum Character Mode",
+  "artist": "made by us; throw body: mid117, https://www.deviantart.com/mid117 (837695442), \"Give Credit If Used.\"",
+  "source": "mid117 Gen 4 Misty back",
+  "base": "mid117 Gen 4 Misty back"
+ },
+ "Maylene": {
+  "stem": "maylene",
+  "origin": "Platinum Character Mode",
+  "artist": "made by us; throw body: Game Freak (Platinum)",
+  "source": "Platinum trainer_buck/back.png",
+  "base": "Platinum trainer_buck/back.png"
+ },
+ "Crasher Wake": {
+  "stem": "crasher_wake",
+  "origin": "Platinum Character Mode",
+  "artist": "made for this project (Claude), on an authentic Gen 4 throw body",
+  "source": "body character_mode_chuck/back.png; face profile character_mode_lt_surge (mid117)",
+  "base": "body character_mode_chuck/back.png; face profile character_mode_lt_surge (mid117)"
+ },
+ "Fantina": {
+  "stem": "fantina",
+  "origin": "Platinum Character Mode",
+  "artist": "made for this project (Claude), on an authentic Gen 4 throw body",
+  "source": "body character_mode_sabrina/back.png; face profile trainer_marley (vanilla)",
+  "base": "body character_mode_sabrina/back.png; face profile trainer_marley (vanilla)"
+ },
+ "Byron": {
+  "stem": "byron",
+  "origin": "Platinum Character Mode",
+  "artist": "made for this project (Claude), on an authentic Gen 4 throw body",
+  "source": "body character_mode_lt_surge/back.png; face profile character_mode_brock (mid117), eye redrawn",
+  "base": "body character_mode_lt_surge/back.png; face profile character_mode_brock (mid117), eye redrawn"
+ },
+ "Candice": {
+  "stem": "candice",
+  "origin": "Platinum Character Mode",
+  "artist": "made for this project (Claude), on an authentic Gen 4 throw body",
+  "source": "body character_mode_whitney/back.png; face profile trainer_marley (vanilla)",
+  "base": "body character_mode_whitney/back.png; face profile trainer_marley (vanilla)"
+ },
+ "Volkner": {
+  "stem": "volkner",
+  "origin": "Platinum Character Mode",
+  "source": "see that repo's CREDITS.md",
+  "artist": "art-56 (https://www.deviantart.com/art-56/art/267529646, no terms stated)"
+ },
+ "Cyrus": {
+  "stem": "cyrus",
+  "origin": "Platinum Character Mode",
+  "artist": "made for this project (Claude), on an authentic Gen 4 throw body",
+  "source": "body trainer_riley/back.png; face profile character_mode_brock (mid117), eye redrawn",
+  "base": "body trainer_riley/back.png; face profile character_mode_brock (mid117), eye redrawn"
+ },
+ "Mars": {
+  "stem": "mars",
+  "origin": "Platinum Character Mode",
+  "artist": "made by us; throw body: mid117, https://www.deviantart.com/mid117 (837695442), \"Give Credit If Used.\"",
+  "source": "mid117 Gen 4 Misty back",
+  "base": "mid117 Gen 4 Misty back"
+ },
+ "Saturn": {
+  "stem": "saturn",
+  "origin": "Platinum Character Mode",
+  "artist": "made by us (hand-drawn head, hair, clothes) on the base named",
+  "source": "Riley's Pokemon Platinum battle back (Nintendo / Game Freak); face from Morty's back by mid117",
+  "base": "Riley's Pokemon Platinum battle back (Nintendo / Game Freak); face from Morty's back by mid117"
+ },
+ "Paul": {
+  "stem": "paul",
+  "origin": "Platinum Character Mode",
+  "artist": "made by us (hand-drawn head, hair, clothes) on the base named",
+  "source": "Buck's Pokemon Platinum battle back (Nintendo / Game Freak); face from Marley's Platinum back",
+  "base": "Buck's Pokemon Platinum battle back (Nintendo / Game Freak); face from Marley's Platinum back"
+ },
+ "Zoey": {
+  "stem": "zoey",
+  "origin": "Platinum Character Mode",
+  "artist": "made by us (hand-drawn head, hair, clothes) on the base named",
+  "source": "Buck's Pokemon Platinum battle back (Nintendo / Game Freak); face from Marley's Platinum back",
+  "base": "Buck's Pokemon Platinum battle back (Nintendo / Game Freak); face from Marley's Platinum back"
+ },
+ "Hilda": {
+  "stem": "hilda",
+  "origin": "Platinum Character Mode",
+  "source": "see that repo's CREDITS.md",
+  "artist": "Pokabbie / pokeemerald-rogue (https://github.com/Pokabbie/pokeemerald-rogue)"
+ },
+ "Nate": {
+  "stem": "nate",
+  "origin": "official",
+  "artist": "Game Freak / Nintendo / Creatures",
+  "source": "Pokemon Black 2 / White 2 trainer back set 0 (archive a/0/7/2)"
+ },
+ "Rosa": {
+  "stem": "rosa",
+  "origin": "Platinum Character Mode",
+  "artist": "Game Freak, ripped by redblueyellow",
+  "source": "same pinned donor as the current back.png (web_backs.py)"
+ },
+ "Grimsley": {
+  "stem": "grimsley",
+  "origin": "Platinum Character Mode",
+  "artist": "made by us; throw body: Game Freak (Platinum)",
+  "source": "Platinum trainer_riley/back.png",
+  "base": "Platinum trainer_riley/back.png"
+ },
+ "Caitlin": {
+  "stem": "caitlin",
+  "origin": "Platinum Character Mode",
+  "artist": "made for this project (Claude), on an authentic Gen 4 throw body",
+  "source": "body character_mode_misty/back.png; face profile trainer_cheryl (vanilla)",
+  "base": "body character_mode_misty/back.png; face profile trainer_cheryl (vanilla)"
+ },
+ "Cress": {
+  "stem": "cress",
+  "origin": "Platinum Character Mode",
+  "source": "see that repo's CREDITS.md",
+  "artist": "Game Freak (Black 2 / White 2), ripped by redblueyellow for The Spriters Resource"
+ },
+ "Clay": {
+  "stem": "clay",
+  "origin": "made",
+  "artist": "head, hair and clothes drawn for Character Mode with Claude; throwing body: see base",
+  "base": "our finished back of Wattson (Riley's Platinum back widened; Morty's face by mid117)"
+ },
+ "Skyla": {
+  "stem": "skyla",
+  "origin": "made",
+  "artist": "head, hair and clothes drawn for Character Mode with Claude; throwing body: see base",
+  "base": "Whitney back by mid117"
+ },
+ "Cheren": {
+  "stem": "cheren",
+  "origin": "official",
+  "artist": "Game Freak / Nintendo / Creatures",
+  "source": "Pokemon Black 2 / White 2 trainer back set 16 (archive a/0/7/2)"
+ },
+ "Bianca": {
+  "stem": "bianca",
+  "origin": "official",
+  "artist": "Game Freak / Nintendo / Creatures",
+  "source": "Pokemon Black 2 / White 2 trainer back set 6 (archive a/0/7/2)"
+ },
+ "N": {
+  "stem": "n",
+  "origin": "Platinum Character Mode",
+  "source": "see that repo's CREDITS.md",
+  "artist": "mid117 (https://www.deviantart.com/mid117, \"Give Credit If Used.\")"
+ },
+ "Calem": {
+  "native": 8
+ },
+ "Serena": {
+  "native": 9
+ },
+ "Diantha": {
+  "stem": "diantha",
+  "origin": "made",
+  "artist": "head, hair and clothes drawn for Character Mode with Claude; throwing body: see base",
+  "base": "our finished back of Ariana (body character_mode_misty/back.png; face profile trainer_cheryl (vanilla))"
+ },
+ "Wikstrom": {
+  "stem": "wikstrom",
+  "origin": "made",
+  "artist": "head, hair and clothes drawn for Character Mode with Claude; throwing body: see base",
+  "base": "our finished back of Norman (Platinum trainer_riley/back.png)"
+ },
+ "Korrina": {
+  "stem": "korrina",
+  "origin": "Platinum Character Mode",
+  "artist": "made by us; throw body: Game Freak (Platinum)",
+  "source": "Platinum trainer_buck/back.png",
+  "base": "Platinum trainer_buck/back.png"
+ },
+ "Clemont": {
+  "stem": "clemont",
+  "origin": "Platinum Character Mode",
+  "artist": "made for this project (Claude), on an authentic Gen 4 throw body",
+  "source": "body character_mode_ethan/back.png; face profile trainer_buck (vanilla)",
+  "base": "body character_mode_ethan/back.png; face profile trainer_buck (vanilla)"
+ },
+ "Valerie": {
+  "stem": "valerie",
+  "origin": "Platinum Character Mode",
+  "artist": "made by us (hand-drawn head, hair, clothes) on the base named",
+  "source": "Erika's back by mid117; Marley's Platinum face",
+  "base": "Erika's back by mid117; Marley's Platinum face"
+ },
+ "Shauna": {
+  "stem": "shauna",
+  "origin": "Platinum Character Mode",
+  "artist": "made by us (hand-drawn head, hair, clothes) on the base named",
+  "source": "Buck's Pokemon Platinum battle back (Nintendo / Game Freak); face from Marley's Platinum back",
+  "base": "Buck's Pokemon Platinum battle back (Nintendo / Game Freak); face from Marley's Platinum back"
+ },
+ "Elio": {
+  "native": 30
+ },
+ "Selene": {
+  "native": 31
+ },
+ "Kukui": {
+  "stem": "kukui",
+  "origin": "Platinum Character Mode",
+  "artist": "made by us; throw body: mid117, https://www.deviantart.com/mid117 (977732969), \"Give Credit If Used.\"",
+  "source": "mid117 Gen 4 Lt. Surge back",
+  "base": "mid117 Gen 4 Lt. Surge back"
+ },
+ "Hau": {
+  "stem": "hau",
+  "origin": "Platinum Character Mode",
+  "artist": "made by us; throw body: Game Freak (Platinum)",
+  "source": "Platinum trainer_buck/back.png",
+  "base": "Platinum trainer_buck/back.png"
+ },
+ "Kahili": {
+  "stem": "kahili",
+  "origin": "made",
+  "artist": "head, hair and clothes drawn for Character Mode with Claude; throwing body: see base",
+  "base": "Whitney back by mid117"
+ },
+ "Acerola": {
+  "stem": "acerola",
+  "origin": "Platinum Character Mode",
+  "artist": "made for this project (Claude), on an authentic Gen 4 throw body",
+  "source": "body character_mode_whitney/back.png; face profile trainer_marley (vanilla)",
+  "base": "body character_mode_whitney/back.png; face profile trainer_marley (vanilla)"
+ },
+ "Hala": {
+  "stem": "hala",
+  "origin": "made",
+  "artist": "head, hair and clothes drawn for Character Mode with Claude; throwing body: see base",
+  "base": "our finished back of Wattson (Riley's Platinum back widened; Morty's face by mid117)"
+ },
+ "Olivia": {
+  "stem": "olivia",
+  "origin": "made",
+  "artist": "head, hair and clothes drawn for Character Mode with Claude; throwing body: see base",
+  "base": "Sabrina back by mid117"
+ },
+ "Gladion": {
+  "stem": "gladion",
+  "origin": "Platinum Character Mode",
+  "source": "see that repo's CREDITS.md",
+  "artist": "the R.O.W.E. Character Mode set (https://github.com/jbfish00/ROWE-Character-Mode, donors in its CREDITS_CHARACTER_MODE.md)"
+ },
+ "Guzma": {
+  "stem": "guzma",
+  "origin": "Platinum Character Mode",
+  "artist": "made by us; throw body: mid117, https://www.deviantart.com/mid117 (977732969), \"Give Credit If Used.\"",
+  "source": "mid117 Gen 4 Lt. Surge back",
+  "base": "mid117 Gen 4 Lt. Surge back"
+ },
+ "Lusamine": {
+  "stem": "lusamine",
+  "origin": "Platinum Character Mode",
+  "artist": "made by us; throw body: mid117, https://www.deviantart.com/mid117 (837695442), \"Give Credit If Used.\"",
+  "source": "mid117 Gen 4 Misty back",
+  "base": "mid117 Gen 4 Misty back"
+ },
+ "Lana (anime)": {
+  "stem": "lana_anime",
+  "origin": "Platinum Character Mode",
+  "artist": "made by us; throw body: Game Freak (Platinum)",
+  "source": "Platinum trainer_buck/back.png",
+  "base": "Platinum trainer_buck/back.png"
+ },
+ "Kabu": {
+  "stem": "kabu",
+  "origin": "made",
+  "artist": "head, hair and clothes drawn for Character Mode with Claude; throwing body: see base",
+  "base": "our finished back of Thorton (Buck's Pokemon Platinum battle back (Nintendo / Game Freak); face from Marley's Platinum back)"
+ },
+ "Allister": {
+  "stem": "allister",
+  "origin": "made",
+  "artist": "head, hair and clothes drawn for Character Mode with Claude; throwing body: see base",
+  "base": "our finished back of Marnie (Platinum trainer_buck/back.png)"
+ },
+ "Bede": {
+  "stem": "bede",
+  "origin": "Platinum Character Mode",
+  "artist": "made for this project (Claude), on an authentic Gen 4 throw body",
+  "source": "body character_mode_silver/back.png; face profile trainer_buck (vanilla)",
+  "base": "body character_mode_silver/back.png; face profile trainer_buck (vanilla)"
+ },
+ "Goh": {
+  "stem": "goh",
+  "origin": "Platinum Character Mode",
+  "artist": "made by us; throw body: Game Freak (Platinum)",
+  "source": "Platinum trainer_buck/back.png",
+  "base": "Platinum trainer_buck/back.png"
+ },
+ "Chloe": {
+  "stem": "chloe",
+  "origin": "Platinum Character Mode",
+  "artist": "made for this project (Claude), on an authentic Gen 4 throw body",
+  "source": "body character_mode_whitney/back.png; face profile trainer_marley (vanilla)",
+  "base": "body character_mode_whitney/back.png; face profile trainer_marley (vanilla)"
+ },
+ "Nemona": {
+  "stem": "nemona",
+  "origin": "made",
+  "artist": "head, hair and clothes drawn for Character Mode with Claude; throwing body: see base",
+  "base": "our finished back of Selene (Buck's Pokemon Platinum battle back (Nintendo / Game Freak); face from Marley's Platinum back)"
+ },
+ "Poppy": {
+  "stem": "poppy",
+  "origin": "made",
+  "artist": "head, hair and clothes drawn for Character Mode with Claude; throwing body: see base",
+  "base": "our finished back of Marnie (Platinum trainer_buck/back.png)"
+ },
+ "Larry": {
+  "stem": "larry",
+  "origin": "made",
+  "artist": "head, hair and clothes drawn for Character Mode with Claude; throwing body: see base",
+  "base": "our finished back of Lucian (Platinum trainer_riley/back.png)"
+ },
+ "Tulip": {
+  "stem": "tulip",
+  "origin": "made",
+  "artist": "head, hair and clothes drawn for Character Mode with Claude; throwing body: see base",
+  "base": "our finished back of Mars (mid117 Gen 4 Misty back)"
+ },
+ "Penny": {
+  "stem": "penny",
+  "origin": "Platinum Character Mode",
+  "artist": "made by us (hand-drawn head, hair, clothes) on the base named",
+  "source": "Buck's Pokemon Platinum battle back (Nintendo / Game Freak); face from Marley's Platinum back",
+  "base": "Buck's Pokemon Platinum battle back (Nintendo / Game Freak); face from Marley's Platinum back"
+ },
+ "Oak": {
+  "stem": "oak",
+  "origin": "Platinum Character Mode",
+  "artist": "Boonzeet",
+  "source": "same pinned donor as the current back.png (web_backs.py)"
+ },
+ "Elm": {
+  "stem": "elm",
+  "origin": "Platinum Character Mode",
+  "artist": "made for this project (Claude), on an authentic Gen 4 throw body",
+  "source": "body trainer_riley/back.png; face profile character_mode_brock (mid117), eye redrawn",
+  "base": "body trainer_riley/back.png; face profile character_mode_brock (mid117), eye redrawn"
+ },
+ "Birch": {
+  "stem": "birch",
+  "origin": "Platinum Character Mode",
+  "artist": "made for this project (Claude), on an authentic Gen 4 throw body",
+  "source": "body trainer_riley/back.png; face profile character_mode_brock (mid117), eye redrawn",
+  "base": "body trainer_riley/back.png; face profile character_mode_brock (mid117), eye redrawn"
+ },
+ "Sycamore": {
+  "stem": "sycamore",
+  "origin": "Platinum Character Mode",
+  "artist": "made by us (hand-drawn head, hair, clothes) on the base named",
+  "source": "Riley's Pokemon Platinum battle back (Nintendo / Game Freak); face from Morty's back by mid117",
+  "base": "Riley's Pokemon Platinum battle back (Nintendo / Game Freak); face from Morty's back by mid117"
+ },
+ "Samson Oak": {
+  "stem": "samson_oak",
+  "origin": "made",
+  "artist": "head, hair and clothes drawn for Character Mode with Claude; throwing body: see base",
+  "base": "Brock back by mid117"
+ },
+ "Anabel": {
+  "stem": "anabel",
+  "origin": "Platinum Character Mode",
+  "source": "see that repo's CREDITS.md",
+  "artist": "mid117 (https://www.deviantart.com/mid117, \"Give Credit If Used.\")"
+ },
+ "Greta": {
+  "stem": "greta",
+  "origin": "Platinum Character Mode",
+  "artist": "made by us; throw body: Game Freak (Platinum)",
+  "source": "Platinum trainer_buck/back.png",
+  "base": "Platinum trainer_buck/back.png"
+ },
+ "Noland": {
+  "stem": "noland",
+  "origin": "Platinum Character Mode",
+  "source": "see that repo's CREDITS.md",
+  "artist": "the R.O.W.E. Character Mode set (https://github.com/jbfish00/ROWE-Character-Mode, donors in its CREDITS_CHARACTER_MODE.md)"
+ },
+ "Spenser": {
+  "stem": "spenser",
+  "origin": "Platinum Character Mode",
+  "artist": "made by us (hand-drawn head, hair, clothes) on the base named",
+  "source": "Riley's Pokemon Platinum battle back (Nintendo / Game Freak); face from Morty's back by mid117",
+  "base": "Riley's Pokemon Platinum battle back (Nintendo / Game Freak); face from Morty's back by mid117"
+ },
+ "Darach": {
+  "stem": "darach",
+  "origin": "Platinum Character Mode",
+  "artist": "made for this project (Claude), on an authentic Gen 4 throw body",
+  "source": "body trainer_riley/back.png; face profile character_mode_brock (mid117), eye redrawn",
+  "base": "body trainer_riley/back.png; face profile character_mode_brock (mid117), eye redrawn"
+ },
+ "Adaman": {
+  "stem": "adaman",
+  "origin": "Platinum Character Mode",
+  "artist": "made for this project (Claude), on an authentic Gen 4 throw body",
+  "source": "body trainer_riley/back.png; face profile character_mode_brock (mid117), eye redrawn",
+  "base": "body trainer_riley/back.png; face profile character_mode_brock (mid117), eye redrawn"
+ },
+ "Hilbert": {
+  "stem": "hilbert",
+  "origin": "Platinum Character Mode",
+  "source": "see that repo's CREDITS.md",
+  "artist": "Game Freak / Nintendo / Creatures (GBA back sprites, via the R.O.W.E. Character Mode set)"
+ },
+ "Ingo": {
+  "stem": "ingo",
+  "origin": "Platinum Character Mode",
+  "artist": "made by us; throw body: Game Freak (Platinum)",
+  "source": "Platinum trainer_riley/back.png",
+  "base": "Platinum trainer_riley/back.png"
+ },
+ "Irida": {
+  "stem": "irida",
+  "origin": "Platinum Character Mode",
+  "artist": "made by us; throw body: mid117, https://www.deviantart.com/mid117 (837695442), \"Give Credit If Used.\"",
+  "source": "mid117 Gen 4 Misty back",
+  "base": "mid117 Gen 4 Misty back"
+ }
+}

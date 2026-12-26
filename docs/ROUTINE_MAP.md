@@ -571,6 +571,27 @@ Evidence: verify §22 (5 checks; tampering a sheet or restoring the entry bytes 
 `tools/tests/run_ow_sprite_test.sh` (in `run_live_suite.sh`): MISTY 16x32, LUCAS 32x32, PAUL generated,
 ETHAN native (images table), ZZZ refused, and a no-hook control that fails.
 
+**Every other player state (2026-12-25): ✅ LIVE.** The hook no longer compares ids: it walks `OW_IDS` ({u16 graphics id, u16 state},
+0xFFFF end) and returns `OW_INFO_TABLE[state * NUM_CHARACTERS + character - 1]`. States: walk/run, mach + acro bike, surf, dive, fishing, field move, watering, decorating. Art `sprites/ow_player/<stem>.4bpp`
+(walk + run) and `<stem>_act.4bpp` (the rest). ⚠️ The info's `size` must be **512** even for 16-wide on-foot infos: the engine reserves
+video memory once, at spawn, and with 256 a later 32x32 frame overwrote the next sprite.
+
+**Battle back sprite (2026-12-25): ✅ LIVE.** `tools/character_mode/trainer_pics.py` (asserts every address below on the
+base ROM), `src/back_pic.c`, art `sprites/back/`.
+
+| what | address | notes |
+|---|---|---|
+| `gTrainerBacksprites` | `0x08482E7C` | 36 rows of 24 B {u8 size 8, u8 frames, sheet {gfx, bytes, tag}, LZ palette {ptr, tag}, anims}; 17 literal readers, all repointed to a copy with one more row per character |
+| `sTrainerBackSpriteTemplates` | `0x08CCB168` | 36 SpriteTemplates, parallel; `images` at +12; 1 reader (`0x081C2D68`) |
+| throw animations | `0x084829D4` / `0x084829E0` | 4-frame / 5-frame form. Characters use the 5-frame one: rest 0; the short throw this game plays shows 0, 1, 3 |
+| `GetPlayerTrainerPicIdByOutfitGenderType(outfit, gender, type)` | `0x0818E7F8` | type 1 = back: draw `0x08060536`, throw `0x08060ECC`, Safari `0x08063388`; type 0 = front: trainer card, Hall of Fame. Entry hook -> `CM_GetPlayerTrainerPicId` (re-implements it; `gOutfits` `0x085E4BEC` + 0x4C x outfit + 0x14) |
+| controller table entries | `0x08569408` draw, `0x085694A8` throw, `0x085697C4` Safari draw | |
+| natives | rows 28, 29, 8, 9, 30, 31 | Ethan, Lyra, Calem, Serena, Elio, Selene (outfit busts, one still picture, 4-frame form) |
+
+Data `0x09A80000`-`0x09D00000` (code first, <= 0x400 B). Link battles, CM off and a character without art: stock.
+One word at `0x08E78B7C` looks like a pointer into row 21 but is compressed picture data.
+Evidence: verify (4 checks, `back_checks.py`), `back_pic_negative_test.py` 11/11, live `run_back_pic_test.sh` 8/8.
+
 ## EXP rate (QoL, user 2026-10-29; built 2026-10-30): ✅ SHIPPED, LIVE
 
 START > "Exp. Rate" sets VAR 0x40E1 (0 = x1, 1 = x1.5, 2 = x2, 3 = x3, 4 = x0.5); Cmd_getexp scales each mon's award

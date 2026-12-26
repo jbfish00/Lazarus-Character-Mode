@@ -39,7 +39,8 @@ local G_OBJECT_EVENTS, OBJ_STRIDE = 0x0200566C, 0x24
 local GSPRITES, SPRITE_SIZE = 0x0203B5CC, 0x44
 -- The player's object by its active + isPlayer bits (flags word bits 0 and 16),
 -- its sprite id at +0x23 (the same expansion layout Seaglass measured).
-local function playerSprite()
+local playerSprite
+function playerSprite()
     for i = 0, 15 do
         local o = G_OBJECT_EVENTS + i * OBJ_STRIDE
         if (emu:read32(o) & 0x10001) == 0x10001 then return GSPRITES + emu:read8(o + 0x23) * SPRITE_SIZE end
@@ -66,6 +67,125 @@ local function paletteOk()
     return true
 end
 local function contains(t, v) for _, x in ipairs(t) do if x == v then return true end end return false end
+
+local OBJECTS, SET_GFX, FLAG_GET = 0x0200566C, 0x08117C70, 0x081148A0
+-- ---- every other player state (2026-12-25): bike / ride, surf, dive, field move, fishing, watering ----
+-- CM_OW_STATES = "name:male id/female id:first frame:count,..." into CM_OW_ACT (the vendored <stem>_act.4bpp). The running
+-- game's own ObjectEventSetGraphicsId(player, id) is called (a breakpoint on FlagGet turns one call into it), then video
+-- memory and the palette are compared with the source art, standing and while the player moves.
+local STATES, ACT, DIVE = {}, nil, {}
+if os.getenv("CM_OW_STATES") then
+    local ah = assert(io.open(os.getenv("CM_OW_ACT"), "rb")); ACT = ah:read("a"); ah:close()
+    for n, m, w, a, c in os.getenv("CM_OW_STATES"):gmatch("(%w+):(%d+)/(%d+):(%d+):(%d+)") do
+        STATES[#STATES + 1] = { name = n, ids = { tonumber(m), tonumber(w) }, first = tonumber(a), count = tonumber(c) }
+    end
+    local k = 1
+    for v in os.getenv("CM_OW_DIVE"):gmatch("%x+") do DIVE[k] = tonumber(v, 16); k = k + 1 end
+end
+local pending, female, restart = nil, false, false
+local function playerObj()
+    for i = 0, 15 do
+        local o = OBJECTS + i * 0x24
+        if (emu:read32(o) & 0x10001) == 0x10001 then return o end
+    end
+end
+if #STATES > 0 then
+    emu:setBreakpoint(function()
+        if not pending then return end
+        emu:writeRegister("r0", playerObj()); emu:writeRegister("r1", pending)
+        emu:writeRegister("pc", SET_GFX); pending = nil; restart = true
+    end, FLAG_GET)
+end
+local function stateFrame(s)
+    local b = playerSprite(); local at = 0x06010000 + (emu:read16(b + 4) & 0x3FF) * 32; local t = {}
+    for k = 0, 511, 4 do t[#t + 1] = string.pack("<I4", emu:read32(at + k)) end
+    local cur = table.concat(t)
+    for i = 0, s.count - 1 do if ACT:sub((s.first + i) * 512 + 1, (s.first + i + 1) * 512) == cur then return i end end
+end
+local function statePal(s)
+    local pal, want = (emu:read16(playerSprite() + 4) >> 12) & 15, s.name == "under" and DIVE or PAL
+    for k = 1, 15 do
+        local w = s.name == "under" and DIVE[k + 1] or PAL[k]
+        if emu:read16(0x05000200 + pal * 32 + 2 * k) ~= w then return false end
+    end
+    return true
+end
+-- Decorating is a sprite of its own in the game, made by CreateObjectGraphicsSpriteWithTag(id, callback, x, y, subpriority, tag)
+-- (0x08115BE0): a stub far down the stack calls it once, in place of one FlagGet, and leaves the sprite id in the mailbox.
+local CREATE, MAIL, decoId = 0x08115BE1, nil, nil
+local function decoStub(id)
+    local at = (emu:readRegister("sp") - 0x600) & ~3
+    MAIL = at + 0x40
+    local code = { 0xB500, 0xB082, 0x2000, 0x9000, 0x480A, 0x9001, 0x480A, 0x4684, 0x480A, 0x4686, 0x480A, 0x490B, 0x2278, 0x2328,
+                   0x4760, 0x46C0, 0x4909, 0x6008, 0x2000, 0xB002, 0xBC02, 0x4708 }
+    for i, h in ipairs(code) do emu:write16(at + 2 * (i - 1), h) end
+    -- literals from +0x30: each ldr rX,[pc] below is patched to its own slot
+    local lits, slots = { 0xFFFF, CREATE, (at + 0x20) | 1, id, 0x0, MAIL }, { 4, 6, 8, 10, 11, 16 }
+    local regs = { 0, 0, 0, 0, 1, 1 }
+    for i, k in ipairs(slots) do
+        local pcv = (at + 2 * k + 4) & ~3
+        emu:write32(at + 0x44 + 4 * (i - 1), lits[i])
+        emu:write16(at + 2 * k, 0x4800 | (regs[i] << 8) | ((at + 0x44 + 4 * (i - 1) - pcv) >> 2))
+    end
+    emu:write32(at + 0x44 + 16, 0x08004141)     -- SpriteCallbackDummy (sprite.c, a bare bx lr)
+    emu:write32(MAIL, 0xFFFFFFFF)
+    return at | 1
+end
+local MOVES, sT0, sI, sBad, sSeen = { "DOWN", "RIGHT", "UP", "LEFT" }, nil, 1, {}, {}
+local decoPending
+if #STATES > 0 then
+    emu:setBreakpoint(function()
+        if not decoPending then return end
+        emu:writeRegister("pc", decoStub(decoPending) & ~1); decoPending = nil
+    end, FLAG_GET)
+end
+local function runDeco(s, dt, f)
+    if dt == 1 then decoPending = s.ids[female and 2 or 1]
+    elseif dt == 12 then
+        decoId = emu:read32(MAIL)
+        emu:screenshot(("%s_state_%s.png"):format(SHOTS, s.name))
+        local real = playerSprite
+        playerSprite = function() return GSPRITES + (decoId & 63) * SPRITE_SIZE end
+        s.stand, s.pal = stateFrame(s), statePal(s); playerSprite = real
+        H.assertTrue(("deco: the game's own sprite %d, frame %s of the character's own sheet, its palette %s"):format(
+            decoId, tostring(s.stand), tostring(s.pal)), decoId < 64 and s.stand ~= nil and s.pal)
+        sI, sT0 = sI + 1, f
+        if sI > #STATES then H.finish() end
+    end
+    return true
+end
+local function runStates(f)      -- true while it is at work
+    if #STATES == 0 then return false end
+    if not sT0 then sT0 = f; female = emu:read16(playerObj() + 4) == 89 end
+    local s, dt = STATES[sI], f - sT0
+    if not s then return false end
+    if s.name == "deco" then return runDeco(s, dt, f) end
+    if restart and dt > 1 and s.count < 9 then      -- the engine starts these states with StartSpriteAnim(sprite, 0)
+        local b = playerSprite(); restart = false
+        emu:write8(b + 0x2A, 0); emu:write8(b + 0x3F, emu:read8(b + 0x3F) | 4)   -- animNum, animBeginning
+    end
+    if dt == 1 then pending = s.ids[female and 2 or 1]; sBad, sSeen = {}, {}
+    elseif dt == 20 then
+        emu:screenshot(("%s_state_%s.png"):format(SHOTS, s.name))
+        s.stand, s.pal, s.gfx = stateFrame(s), statePal(s), emu:read16(playerObj() + 4)
+    elseif dt >= 24 and dt < 24 + 4 * 26 and s.count >= 9 then
+        local k = (dt - 24) // 26 + 1; local r = (dt - 24) % 26
+        if r == 0 then emu:addKey(K[MOVES[k]]) elseif r == 14 then emu:clearKey(K[MOVES[k]]) end
+        if r > 3 then
+            local i = stateFrame(s)
+            if i then sSeen[i] = true else sBad[#sBad + 1] = MOVES[k] .. r end
+        end
+        if r == 8 then emu:screenshot(("%s_state_%s_%s.png"):format(SHOTS, s.name, MOVES[k])) end
+    elseif dt == 24 + 4 * 26 then
+        local n = 0; for _ in pairs(sSeen) do n = n + 1 end
+        H.assertTrue(("%s: graphics id %d, frame %s of the character's own sheet, its palette %s; moving: %d frames seen, stray %s"):format(
+            s.name, s.gfx or -1, tostring(s.stand), tostring(s.pal), n, #sBad == 0 and "none" or table.concat(sBad, " ", 1, math.min(6, #sBad))),
+            s.stand ~= nil and s.pal and s.gfx == s.ids[female and 2 or 1] and #sBad == 0 and (s.count < 9 or n >= 3))
+        sI, sT0 = sI + 1, f
+        if sI > #STATES then H.finish() end
+    end
+    return true
+end
 
 -- ---- type the code (cm_cheat_ui_test.lua's lowercase grid and timing) ----
 local ROWS = { "abcdef,", "ghijkl.", "mnopqrs", "tuvwxyz" }
@@ -134,6 +254,8 @@ H.onFrame(function(f)
         H.assertTrue("right after activation VRAM holds one of the character's frames", hit ~= nil)
         H.assertTrue("and the palette is the character's", paletteOk())
         t0 = f + 1
+    elseif t0 and #STATES > 0 then
+        runStates(f)
     elseif t0 and si <= #walk and f >= t0 then
         local dir, hold = walk[si][1], walk[si][2]
         local dt = f - t0

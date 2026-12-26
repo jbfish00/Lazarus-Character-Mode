@@ -107,7 +107,8 @@ that no Pokémon has to learn.
 - Gifts off your roster go to the PC. Traders refuse if their Pokémon is off your roster.
 - Taking an off-roster Pokémon out of the PC sends it back when you close the PC. The PC won't let you put away your last
   roster Pokémon that can fight.
-- You walk and run as your character.
+- You look like your character in everything you do: walking, running, on both bikes, surfing, diving, fishing, using a field
+  move, decorating, and in battle, where your character throws the ball.
 
 ## Getting the most out of it
 

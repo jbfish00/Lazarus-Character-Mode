@@ -5,10 +5,11 @@
 
 - **[Player guide](docs/PLAYER_GUIDE.md)**: install or update, turn each feature on, and where to find everything in the game
 - **[Everything that changed](docs/changes/README.md)** from the original hack: [moves](docs/changes/MOVES.md) · [abilities](docs/changes/ABILITIES.md) · [Pokémon](docs/changes/POKEMON.md) · [evolutions](docs/changes/EVOLUTIONS.md) · [TMs, tutors and egg moves](docs/changes/TMS_AND_EGG_MOVES.md)
-- **Current release:** `lazarus_cm.bps`; the patched ROM's sha1 is `b56b213074bfa6ba705ff7a5c776900fb87c0bb6`. Build lines further down this page are a history of older releases.
+- **Current release:** `lazarus_cm.bps`; the patched ROM's sha1 is `8f7c4216ed1e139e81214211d73282bb1ab117a6`. Build lines further down this page are a history of older releases.
 
 <!-- player-docs:end -->
 
+- **2026-12-25, your character everywhere:** riding, surfing, diving, fishing, field moves, decorating and the battle back sprite now show your character too, all drawn in Lazarus's own style (artists in `CREDITS.md`).
 - **2026-12-23, new and better character art:** every character you can pick now has a trainer picture and a walking sprite, and the weaker ones were redrawn or replaced (artists in `CREDITS.md`).
 
 An opt-in game mode where you play as an iconic Pokemon character — a
@@ -134,9 +135,10 @@ While Character Mode is on:
 - **EXP rate** (every save, Character Mode on or off, 2026-10-30): START > **Extras** > *Exp. Rate* sets battle
   EXP to x0.5, x1, x1.5, x2 or x3; the current rate is preselected and B keeps it. It multiplies what the game already
   pays (after the Lucky Egg and Exp. Share), and an existing save starts at x1.
-- **Your overworld sprite becomes the character** (walking and running) for all 116 selectable characters: 110 use
-  a character sheet, and Ethan, Lyra, Calem, Serena, Elio and Selene wear Lazarus's own Johto/Kalos/Alolan Fashion
-  outfits. Tested live 2026-10-22.
+- **Your character everywhere** (all 116 selectable characters): walking, running, on both bikes, surfing, diving,
+  fishing, using a field move, decorating, and in battle, where you stand with your back to the camera and throw the
+  ball. The art is drawn in Lazarus's style; Ethan, Lyra, Calem, Serena, Elio and Selene wear Lazarus's own
+  Johto/Kalos/Alolan Fashion outfits. In a link battle you see your normal outfit's back sprite.
 
 ## Seeing your roster in-game
 

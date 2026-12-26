@@ -38,3 +38,7 @@ trainer back sprite; a run of 0xFF is not free unless nothing points at it (rowe
 Patched in place, no trampoline: SetDefaultOptions `0x08189612`, MoveBattleBar `0x0807D5E8`, the START menu builder
 tail `0x0821B5D8` and input handler `0x0821BE54` (EXP rate). Data in the tail is listed by the injector's `*_ADDR`
 constants; `splice()` asserts each lands on 0xFF and overlaps nothing else.
+
+## Player art (2026-12-25)
+
+`0x09800000`-`0x09A80000`: overworld player art (`lazarus_ow_player.py`). `0x09A80000`-`0x09D00000`: battle back sprites (`trainer_pics.py`). `0x09D00000`-`0x0A000000`: free.
