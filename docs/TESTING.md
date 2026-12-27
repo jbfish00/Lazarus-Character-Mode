@@ -24,6 +24,7 @@ Live layers added since the 2026-09-04 block (all in `run_live_suite.sh`, each w
 | Exp. Share, CM off | `cm_exp_share_give_test.lua`, `cm_exp_share_test.lua` | the Rotom Phone give sets 0x495; a bench mon gains EXP only with it |
 | overworld sprite | `run_ow_sprite_test.sh` | 10 cases: walking and running, every other player state (ride, surf, dive, fish, field move, decorating) against the source art, CM off, + two no-hook controls |
 | battle back sprite | `run_back_pic_test.sh` | 8 cases: three drawn characters, one native, CM off, the Safari Zone's draw, + two no-hook controls |
+| new game's name screen | `run_newgame_name_test.sh` | 3 cases: the small figure on "Your name?" is the game's own hero in a new game started over a save with a character, the character on other naming screens, and a control without the guard |
 | front picture | `run_front_pic_test.sh` | 17 cases: trainer card, Hall of Fame, Elite Four transition and Continue screen with CM on / off, a native, a link partner's card, every call site on the emulated CPU, + five no-hook controls |
 | battle animations off | `cm_anim_default_test.lua` | the real intro stores 1; the `CM_NO_ANIMDEFAULT` control stores 0 |
 | instant HP bar | `cm_instant_hp_test.lua` | <= 4 bar frames an update; the `CM_NO_INSTANTHP` control animates |

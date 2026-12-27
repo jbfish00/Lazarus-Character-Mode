@@ -190,6 +190,11 @@ else
 fi
 
 # front picture (2026-12-26): trainer card, Hall of Fame, Elite Four transition, Continue screen, every call site, no-hook controls
+if bash tools/tests/run_newgame_name_test.sh > build/live_newgame_name.log 2>&1; then
+    echo "[PASS] new game's name screen ($(grep -c '  PASS' build/live_newgame_name.log) cases incl. a control)"
+else
+    echo "[FAIL] new game's name screen (see build/live_newgame_name.log)"; grep -a '  FAIL' build/live_newgame_name.log; fail=1
+fi
 if bash tools/tests/run_front_pic_test.sh > build/live_front_pic.log 2>&1; then
     echo "[PASS] front picture ($(grep -c '  PASS' build/live_front_pic.log) cases incl. negative controls)"
 else

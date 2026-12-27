@@ -52,6 +52,27 @@ typedef unsigned int u32;
 
 const void *CM_OrigGetObjectEventGraphicsInfo(u16 graphicsId);
 
+/* A new game over an old save: the "Your name?" screen of the professor's speech comes before the save block is
+ * cleared, so the flag still names the old character there. gMain.callback2 is then one of the naming screen's own
+ * two callbacks and the screen returns into main_menu.o. Any other naming screen returns elsewhere. (2026-12-26) */
+#define MAIN_CALLBACK2       (*(const u32 *) 0x030014BC)            /* SetMainCallback2 (0x08000684) */
+#define CB2_LoadNamingScreen 0x08186C45u
+#define CB2_NamingScreen     0x081890D9u
+#define NAMING_SCREEN        (*(const u8 *const *) 0x0201ADF0)      /* sNamingScreen, set by DoNamingScreen (0x08186BC8) */
+#define NAMING_RETURN        0x1E3C                                 /* its returnCallback */
+#define MAIN_MENU_LO         0x08170064u
+#define MAIN_MENU_HI         0x08172C60u
+
+static u32 NewGameName(void)
+{
+    u32 cb = MAIN_CALLBACK2;
+
+    if ((cb != CB2_LoadNamingScreen && cb != CB2_NamingScreen) || NAMING_SCREEN == 0)
+        return 0;
+    cb = *(const u32 *) (NAMING_SCREEN + NAMING_RETURN);
+    return cb >= MAIN_MENU_LO && cb < MAIN_MENU_HI;
+}
+
 const void *CM_GetObjectEventGraphicsInfo(u16 graphicsId)
 {
     const u16 *p;
@@ -60,7 +81,7 @@ const void *CM_GetObjectEventGraphicsInfo(u16 graphicsId)
     {
         if (p[0] != graphicsId)
             continue;
-        if (FlagGet(FLAG_CHARACTER_MODE))
+        if (FlagGet(FLAG_CHARACTER_MODE) && !NewGameName())
         {
             u16 id = *GetVarPointer(VAR_CM_CHAR);
             const void *info;
