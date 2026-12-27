@@ -280,7 +280,7 @@
   },
   "Ash": {
    "stem": "ash",
-   "width": 32,
+   "width": 16,
    "height": 32,
    "origin": "gbc_style 2026-12-25",
    "source": "redrawn from graphics/object_events/pics/people/cm_ash.4bpp",

@@ -326,3 +326,5 @@ afterwards).
 - **kyledove (https://play.pokemonshowdown.com/sprites/trainers/; the site asks for credit and no edits without permission, to be asked)**: Sycamore.
 - **Beliot419 (GBC edit by us) (https://play.pokemonshowdown.com/sprites/trainers/; the site asks for credit and no edits without permission, to be asked)**: Samson Oak.
 <!-- /front pictures 2026-12-26 -->
+
+- **2026-12-26: Steven's hair** is a light silver-blue on every one of his pictures (front, back, map). The drawings are the ones credited above (Nemo622's front picture from Pokémon Emerald Seaglass, Game Freak's back picture); only the hair shades were changed by this project.

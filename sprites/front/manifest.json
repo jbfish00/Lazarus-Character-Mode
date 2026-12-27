@@ -50,10 +50,10 @@
  },
  "Lt. Surge": {
   "stem": "lt_surge",
-  "origin": "Prism Character Mode",
+  "origin": "Prism Character Mode, hair recoloured 2026-12-26",
   "source": "polishedcrystal:lt_surge",
   "artist": "Rangi42 and the Polished Crystal contributors (https://github.com/Rangi42/polishedcrystal, `gfx/trainers/`)",
-  "colours": 4
+  "colours": 5
  },
  "Erika": {
   "stem": "erika",
@@ -216,9 +216,9 @@
  },
  "Steven": {
   "stem": "steven",
-  "origin": "Seaglass's own picture",
+  "origin": "Seaglass's own picture, hair recoloured 2026-12-26",
   "artist": "Nemo622, Pokémon Emerald Seaglass (its own trainer pictures, white outline removed)",
-  "colours": 5
+  "colours": 7
  },
  "Wallace": {
   "stem": "wallace",
@@ -292,10 +292,10 @@
  },
  "Cynthia": {
   "stem": "cynthia",
-  "origin": "Prism Character Mode",
+  "origin": "Prism Character Mode, hair recoloured 2026-12-26",
   "source": "polishedcrystal:cynthia",
   "artist": "Rangi42 and the Polished Crystal contributors (https://github.com/Rangi42/polishedcrystal, `gfx/trainers/`)",
-  "colours": 4
+  "colours": 5
  },
  "Aaron": {
   "stem": "aaron",
@@ -768,10 +768,10 @@
  },
  "Darach": {
   "stem": "darach",
-  "origin": "reduced",
+  "origin": "reduced, hair recoloured 2026-12-26",
   "source": "the hack's 2026-12-23 portrait",
   "artist": "the artist credited in this file for the character's earlier 64x64 portrait",
-  "colours": 5
+  "colours": 6
  },
  "Adaman": {
   "stem": "adaman",
